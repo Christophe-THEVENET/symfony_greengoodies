@@ -1,21 +1,22 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\UserRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
-use Symfony\Component\Validator\Constraints as Assert;
-use SortDirection;
 
+/**
+ * Membre de la boutique. Son adresse e-mail est son identifiant de connexion : elle ne change pas.
+ */
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: '`user`')]
 #[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
-#[UniqueEntity(fields: ['email'], message: 'Un compte avec cet email existe déjà.')]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     #[ORM\Id]
@@ -23,66 +24,37 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 180)]
-    #[Assert\NotBlank(message: 'L\'email ne peut pas être vide.')]
-    #[Assert\Email(message: 'L\'email n\'est pas valide.')]
-    #[Assert\Length(max: 180, maxMessage: 'L\'email ne peut pas dépasser {{ limit }} caractères.')]
-    private ?string $email = null;
-
-    /**
-     * @var list<string> The user roles
-     */
+    /** @var list<string> */
     #[ORM\Column]
     private array $roles = [];
 
-    /**
-     * @var string The hashed password
-     */
     #[ORM\Column]
-    private ?string $password = null;
-
-    #[ORM\Column(length: 255)]
-    #[Assert\NotBlank(message: 'Le prénom ne peut pas être vide.')]
-    #[Assert\Length(
-        min: 2,
-        max: 255,
-        minMessage: 'Le prénom doit contenir au moins {{ limit }} caractères.',
-        maxMessage: 'Le prénom ne peut pas dépasser {{ limit }} caractères.'
-    )]
-    private ?string $firstname = null;
-
-    #[ORM\Column(length: 255)]
-    #[Assert\NotBlank(message: 'Le nom de famille ne peut pas être vide.')]
-    #[Assert\Length(
-        min: 2,
-        max: 255,
-        minMessage: 'Le nom de famille doit contenir au moins {{ limit }} caractères.',
-        maxMessage: 'Le nom de famille ne peut pas dépasser {{ limit }} caractères.'
-    )]
-    private ?string $lastname = null;
+    private string $password = '';
 
     #[ORM\Column]
-    private ?bool $api_access_enabled = false;
+    private bool $apiAccessEnabled = false;
 
     #[ORM\Column]
-    private ?\DateTimeImmutable $created_at = null;
+    private \DateTimeImmutable $createdAt;
 
-    /**
-     * @var Collection<int, Order>
-     */
-    #[ORM\OneToMany(targetEntity: Order::class, mappedBy: 'user', orphanRemoval: true, cascade: ['remove'])]
+    /** @var Collection<int, Order> */
+    #[ORM\OneToMany(targetEntity: Order::class, mappedBy: 'user', cascade: ['remove'], orphanRemoval: true)]
     private Collection $orders;
 
-    /**
-     * @var Collection<int, Address>
-     */
-    #[ORM\OneToMany(targetEntity: Address::class, mappedBy: 'user', orphanRemoval: true, cascade: ['persist', 'remove'])]
-    #[ORM\OrderBy(['isDefault' => SortDirection::Descending, 'createdAt' => SortDirection::Descending])]
+    /** @var Collection<int, Address> */
+    #[ORM\OneToMany(targetEntity: Address::class, mappedBy: 'user', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    #[ORM\OrderBy(['isDefault' => \SortDirection::Descending, 'createdAt' => \SortDirection::Descending])]
     private Collection $addresses;
 
-    public function __construct()
-    {
-        $this->created_at = new \DateTimeImmutable();
+    public function __construct(
+        #[ORM\Column(length: 180)]
+        private string $email,
+        #[ORM\Column(length: 255)]
+        private string $firstname,
+        #[ORM\Column(length: 255)]
+        private string $lastname,
+    ) {
+        $this->createdAt = new \DateTimeImmutable();
         $this->orders = new ArrayCollection();
         $this->addresses = new ArrayCollection();
     }
@@ -92,126 +64,87 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->id;
     }
 
-    public function getEmail(): ?string
+    public function getEmail(): string
     {
         return $this->email;
     }
 
-    public function setEmail(string $email): static
-    {
-        $this->email = $email;
-
-        return $this;
-    }
-
-    /**
-     * A visual identifier that represents this user.
-     *
-     * @see UserInterface
-     */
     public function getUserIdentifier(): string
     {
-        return (string) $this->email;
+        \assert('' !== $this->email);
+
+        return $this->email;
     }
 
-    // pour le JWT Token
-    public function getUsername(): string
-    {
-        return (string) $this->getUserIdentifier();
-    }
-
-    /**
-     * @see UserInterface
-     */
     public function getRoles(): array
     {
-        $roles = $this->roles;
-        // guarantee every user at least has ROLE_USER
-        $roles[] = 'ROLE_USER';
-
-        return array_unique($roles);
+        return array_values(array_unique([...$this->roles, 'ROLE_USER']));
     }
 
-    /**
-     * @param list<string> $roles
-     */
-    public function setRoles(array $roles): static
-    {
-        $this->roles = $roles;
-
-        return $this;
-    }
-
-    /**
-     * @see PasswordAuthenticatedUserInterface
-     */
-    public function getPassword(): ?string
+    public function getPassword(): string
     {
         return $this->password;
     }
 
-    public function setPassword(string $password): static
+    /**
+     * Empreinte du mot de passe, jamais le mot de passe lui-même.
+     */
+    public function setPassword(#[\SensitiveParameter] string $hash): void
     {
-        $this->password = $password;
-
-        return $this;
+        $this->password = $hash;
     }
 
     /**
-     * @see UserInterface
+     * Ce que garde la session : de quoi retrouver le membre et voir si son mot de passe a changé, sans l'empreinte
+     * elle-même.
+     *
+     * @return array<string, mixed>
      */
-    public function eraseCredentials(): void
+    public function __serialize(): array
     {
-        // If you store any temporary, sensitive data on the user, clear it here
-        // $this->plainPassword = null;
+        return [
+            "\0".self::class."\0id" => $this->id,
+            "\0".self::class."\0email" => $this->email,
+            "\0".self::class."\0roles" => $this->roles,
+            "\0".self::class."\0password" => hash('crc32c', $this->password),
+        ];
     }
 
-    public function getFirstname(): ?string
+    #[\Deprecated]
+    public function eraseCredentials(): void
+    {
+        // Exigée par l'interface jusqu'à Symfony 8 : aucun mot de passe en clair n'est gardé ici
+    }
+
+    public function getFirstname(): string
     {
         return $this->firstname;
     }
 
-    public function setFirstname(string $firstname): static
-    {
-        $this->firstname = $firstname;
-
-        return $this;
-    }
-
-    public function getLastname(): ?string
+    public function getLastname(): string
     {
         return $this->lastname;
     }
 
-    public function setLastname(string $lastname): static
+    public function rename(string $firstname, string $lastname): void
     {
+        $this->firstname = $firstname;
         $this->lastname = $lastname;
-
-        return $this;
     }
 
-    public function isApiAccessEnabled(): ?bool
+    public function isApiAccessEnabled(): bool
     {
-        return $this->api_access_enabled;
+        return $this->apiAccessEnabled;
     }
 
-    public function setApiAccessEnabled(?bool $api_access_enabled): static
+    public function toggleApiAccess(): void
     {
-        $this->api_access_enabled = $api_access_enabled;
-
-        return $this;
+        $this->apiAccessEnabled = !$this->apiAccessEnabled;
     }
 
-    public function getCreatedAt(): ?\DateTimeImmutable
+    public function getCreatedAt(): \DateTimeImmutable
     {
-        return $this->created_at;
-    }
-
-    public function setCreatedAt(\DateTimeImmutable $created_at): static
-    {
-        $this->created_at = $created_at;
-
-        return $this;
+        return $this->createdAt;
     }
 
     /**
@@ -222,28 +155,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->orders;
     }
 
-    public function addOrder(Order $order): static
-    {
-        if (!$this->orders->contains($order)) {
-            $this->orders->add($order);
-            $order->setUser($this);
-        }
-
-        return $this;
-    }
-
-    public function removeOrder(Order $order): static
-    {
-        if ($this->orders->removeElement($order)) {
-            // set the owning side to null (unless already changed)
-            if ($order->getUser() === $this) {
-                $order->setUser(null);
-            }
-        }
-
-        return $this;
-    }
-
     /**
      * @return Collection<int, Address>
      */
@@ -252,38 +163,32 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->addresses;
     }
 
-    public function addAddress(Address $address): static
+    public function addAddress(Address $address): void
     {
-        if (!$this->addresses->contains($address)) {
-            $this->addresses->add($address);
-            $address->setUser($this);
-        }
-
-        return $this;
+        $this->addresses->add($address);
     }
 
-    public function removeAddress(Address $address): static
+    public function removeAddress(Address $address): void
     {
-        if ($this->addresses->removeElement($address)) {
-            if ($address->getUser() === $this) {
-                $address->setUser(null);
-            }
-        }
-
-        return $this;
+        $this->addresses->removeElement($address);
     }
 
     /**
-     * Retourne l'adresse marquée par défaut, ou la première disponible.
+     * Une seule adresse par défaut à la fois.
+     */
+    public function makeDefault(Address $default): void
+    {
+        foreach ($this->addresses as $address) {
+            $address->markAsDefault($address === $default);
+        }
+    }
+
+    /**
+     * Adresse de livraison : celle par défaut, sinon la première.
      */
     public function getDefaultAddress(): ?Address
     {
-        foreach ($this->addresses as $address) {
-            if ($address->isDefault()) {
-                return $address;
-            }
-        }
-
-        return $this->addresses->first() ?: null;
+        return $this->addresses->findFirst(static fn (int $key, Address $address): bool => $address->isDefault())
+            ?? ($this->addresses->first() ?: null);
     }
 }

@@ -4,6 +4,13 @@ controllers:
         namespace: App\Controller
     type: attribute
 
-# config/routes.yaml
+# Traitée par le pare-feu « login » (config/packages/security.yaml)
 api_login_check:
     path: /api/login_check
+    methods: [POST]
+
+# Description de l'API au format OpenAPI
+api_doc:
+    path: /api/doc.json
+    methods: [GET]
+    defaults: { _controller: nelmio_api_doc.controller.swagger }

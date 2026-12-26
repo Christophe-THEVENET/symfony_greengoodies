@@ -1,0 +1,3 @@
+# Verrou des plafonds de tentatives : sans lui, des requêtes simultanées passaient ensemble
+framework:
+    lock: 'flock://%kernel.project_dir%/var/lock'

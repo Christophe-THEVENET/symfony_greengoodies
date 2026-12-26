@@ -1,15 +1,10 @@
 framework:
     asset_mapper:
-        # The paths to make available to the asset mapper.
         paths:
             - assets/
-        # Exclude Sass partial files from being copied to public/assets/
+        # Morceaux de styles : seule app.scss est servie, une fois compilée
         excluded_patterns:
-            - '*/assets/styles/_*.scss'
             - '*/assets/styles/**/_*.scss'
         missing_import_mode: strict
-
-when@prod:
-    framework:
-        asset_mapper:
-            missing_import_mode: warn
+        # Tous les navigateurs actuels lisent un importmap : pas de script de rattrapage chargé depuis un autre site
+        importmap_polyfill: false

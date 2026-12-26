@@ -1,54 +1,44 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller;
 
+use App\Contact\ContactInput;
 use App\Entity\ContactMessage;
 use App\Form\ContactType;
+use App\Security\VisitorThrottle;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class ContactController extends AbstractController
 {
     #[Route('/contact', name: 'app_contact', methods: ['GET', 'POST'])]
-    public function index(
+    public function __invoke(
         Request $request,
-        EntityManagerInterface $em,
-        TranslatorInterface $translator,
+        EntityManagerInterface $entityManager,
+        ClockInterface $clock,
+        VisitorThrottle $throttle,
         RateLimiterFactoryInterface $contactLimiter,
     ): Response {
-        $contact = new ContactMessage();
-        $form = $this->createForm(ContactType::class, $contact);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            // Anti-spam 1 : honeypot (champ piège rempli => bot)
-            // Anti-spam 2 : rate limiting par IP
-            $isBot = (string) $form->get('website')->getData() !== '';
-
-            if (!$contactLimiter->create($request->getClientIp() ?? 'anon')->consume()->isAccepted()) {
-                throw new TooManyRequestsHttpException(null, $translator->trans('contact.rate_limited'));
-            }
-
-            if (!$isBot) {
-                $contact->setIpAddress($request->getClientIp());
-                $em->persist($contact);
-                $em->flush();
-            }
-
-            // Confirmation identique (on ne révèle pas la détection du bot)
-            $request->getSession()->set('toast', $translator->trans('contact.success'));
-
-            return $this->redirectToRoute('app_contact');
+        $form = $this->createForm(ContactType::class, new ContactInput())->handleRequest($request);
+        if (!$form->isSubmitted() || !$form->isValid()) {
+            return $this->render('contact/index.html.twig', ['contactForm' => $form]);
         }
 
-        return $this->render('contact/index.html.twig', [
-            'contactForm' => $form,
-        ]);
+        $throttle->consume($contactLimiter);
+        // Un robot reçoit la même réponse qu'un humain : il ne sait pas qu'il a été reconnu
+        if (!$form->getData()->isFromRobot()) {
+            $entityManager->persist(new ContactMessage($form->getData(), $clock->now()));
+            $entityManager->flush();
+        }
+        $this->addFlash('success', 'contact.success');
+
+        return $this->redirectToRoute('app_contact', status: Response::HTTP_SEE_OTHER);
     }
 }

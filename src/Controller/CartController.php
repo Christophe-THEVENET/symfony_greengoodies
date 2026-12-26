@@ -1,144 +1,80 @@
 <?php
-// src/Controller/CartController.php
+
+declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Service\CartService;
+use App\Cart\Cart;
+use App\Cart\CartOutput;
+use App\Cart\CartStorage;
+use App\Cart\QuantityInput;
+use App\Entity\Product;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Contracts\Translation\TranslatorInterface;
 
+/**
+ * Page du panier, et les quatre actions que ses scripts appellent. Chacune rend le panier à jour.
+ */
 #[Route('/panier')]
-class CartController extends AbstractController
+final class CartController extends AbstractController
 {
-    public function __construct(
-        private CartService $cartService,
-        private TranslatorInterface $translator,
-    ) {}
+    private const string TOKEN_HEADER = 'X-CSRF-Token';
 
-    // ************** cart page **************
+    public function __construct(
+        private readonly CartStorage $cartStorage,
+        private readonly TranslatorInterface $translator,
+    ) {
+    }
+
     #[Route('', name: 'app_cart', methods: ['GET'])]
     public function show(): Response
     {
-        $cart = $this->cartService->getCart();
-        return $this->render('cart/index.html.twig', [
-            'cart' => $cart,
-            'cart_count' => $cart->getItemCount(),
-        ]);
+        return $this->render('cart/index.html.twig', ['cart' => $this->cartStorage->load()]);
     }
 
-    // ************** add product to cart (ajax front-end) **************
-    #[Route('/ajouter/{productId}', name: 'api_cart_add', methods: ['POST'])]
-    public function add(int $productId, Request $request): JsonResponse
+    #[Route('/ajouter/{id}', name: 'app_cart_add', requirements: ['id' => '\d{1,9}'], methods: ['POST'], format: 'json')]
+    #[IsCsrfTokenValid('cart', self::TOKEN_HEADER, tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
+    public function add(Product $product, #[MapRequestPayload(acceptFormat: 'json')] QuantityInput $input): JsonResponse
     {
-        try {
-            $data = $this->getJsonData($request);
-            $quantity = $data['quantity'] ?? 1;
+        $cart = $this->cartStorage->update(static fn (Cart $cart) => $cart->add($product, $input->quantity));
 
-            $this->cartService->addProduct($productId, $quantity);
-
-            return $this->json([
-                'success'    => true,
-                'message'    => $this->translator->trans('toast.product_added'),
-                'cart_count' => $this->cartService->getCart()->getItemCount(),
-            ]);
-        } catch (\Exception $e) {
-            return $this->createErrorResponse($e);
-        }
+        return $this->cartResponse($cart, 'toast.product_added');
     }
 
-    // ************** update product quantity in cart (ajax page panier) **************
-    #[Route('/modifier/{productId}', name: 'api_cart_update', methods: ['PUT'])]
-    public function update(int $productId, Request $request): JsonResponse
+    #[Route('/modifier/{id}', name: 'app_cart_update', requirements: ['id' => '\d{1,9}'], methods: ['PUT'], format: 'json')]
+    #[IsCsrfTokenValid('cart', self::TOKEN_HEADER, tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
+    public function update(int $id, #[MapRequestPayload(acceptFormat: 'json')] QuantityInput $input): JsonResponse
     {
-        try {
-            $data = $this->getJsonData($request);
-            $quantity = $data['quantity'] ?? 1;
-            $updatedQuantity = $this->cartService->updateQuantity($productId, $quantity);
-            $cart = $this->cartService->getCart();
-            $itemTotalPrice = $cart->getItemTotalPrice($productId);
+        $cart = $this->cartStorage->update(static fn (Cart $cart) => $cart->changeQuantity($id, $input->quantity));
 
-            return $this->json([
-                'success' => true,
-                'message' => $this->translator->trans('toast.quantity_updated'),
-                'cart'    => [
-                    'total' => $cart->getTotalAmount(),
-                    'count' => $cart->getItemCount(),
-                    'summary' => $cart->getSummary(),
-                    'updatedItem' => [
-                        'product' => [
-                            'id' => $productId,
-                        ],
-                        'quantity' => $updatedQuantity,
-                        'total_price' => $itemTotalPrice,
-                    ],
-                ],
-            ]);
-        } catch (\Exception $e) {
-            return $this->createErrorResponse($e);
-        }
+        return $this->cartResponse($cart, 'toast.quantity_updated');
     }
 
-    // ************** remove product from cart (bouton supprimer sur chaque ligne page panier) **************
-    #[Route('/retirer/{productId}', name: 'api_cart_remove', methods: ['DELETE'])]
-    public function remove(int $productId): JsonResponse
+    #[Route('/retirer/{id}', name: 'app_cart_remove', requirements: ['id' => '\d{1,9}'], methods: ['DELETE'], format: 'json')]
+    #[IsCsrfTokenValid('cart', self::TOKEN_HEADER, tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
+    public function remove(int $id): JsonResponse
     {
-        try {
-            $this->cartService->removeProduct($productId);
-            $cart = $this->cartService->getCart();
+        $cart = $this->cartStorage->update(static fn (Cart $cart) => $cart->remove($id));
 
-            return $this->json([
-                'success' => true,
-                'message' => $this->translator->trans('toast.product_removed'),
-                'cart' => [
-                    'total' => $cart->getTotalAmount(),
-                    'count' => $cart->getItemCount(),
-                    'summary' => $cart->getSummary(),
-                ],
-            ]);
-        } catch (\Exception $e) {
-            return $this->createErrorResponse($e);
-        }
+        return $this->cartResponse($cart, 'toast.product_removed');
     }
 
-    // ************** clear cart (bouton vider panier page panier) **************
-    #[Route('/vider', name: 'api_cart_clear', methods: ['POST'])]
+    #[Route('/vider', name: 'app_cart_clear', methods: ['POST'], format: 'json')]
+    #[IsCsrfTokenValid('cart', self::TOKEN_HEADER, tokenSource: IsCsrfTokenValid::SOURCE_HEADER)]
     public function clear(): JsonResponse
     {
-        $this->cartService->clearCart();
+        $cart = $this->cartStorage->update(static fn (Cart $cart) => $cart->clear());
 
-        return $this->json([
-            'success' => true,
-            'message' => $this->translator->trans('toast.cart_cleared'),
-            'redirectUrl' => $this->generateUrl('app_cart'),
-        ]);
+        return $this->cartResponse($cart, 'toast.cart_cleared');
     }
 
-    // ************** Utility methods **************
-
-    /**
-     * Parse and validate JSON data from request
-     */
-    private function getJsonData(Request $request): array
+    private function cartResponse(Cart $cart, string $message): JsonResponse
     {
-        $data = json_decode($request->getContent(), true);
-        if (!is_array($data)) {
-            throw new \InvalidArgumentException($this->translator->trans('toast.invalid_data'));
-        }
-        return $data;
-    }
-
-    /**
-     * Create standardized error response
-     */
-    private function createErrorResponse(\Exception $e, int $status = 400): JsonResponse
-    {
-        return $this->json([
-            'success' => false,
-            'message' => $e->getMessage(),
-        ], $status);
+        return $this->json(['message' => $this->translator->trans($message), 'cart' => CartOutput::of($cart)]);
     }
 }
