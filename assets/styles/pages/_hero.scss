@@ -1,0 +1,98 @@
+@use "../abstracts" as *;
+
+// Premier écran de l'accueil.
+.hero {
+    padding-block: sp(42.5) sp(22.5);
+
+    @include until(mobile) {
+        padding-block: sp(32.5) sp(17.5);
+    }
+
+    &__grid {
+        align-items: center;
+        display: grid;
+        gap: sp(12.5);
+        grid-template-columns: 1.1fr 0.9fr;
+
+        @include until(tablet) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__eyebrow {
+        margin-block-end: sp(6);
+    }
+
+    &__accent {
+        color: $terra;
+        display: block;
+    }
+
+    &__lead {
+        color: $ink-soft;
+        font-size: text("lg");
+        margin-block-start: sp(7);
+        max-inline-size: 27.5rem;
+    }
+
+    &__actions {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: sp(3.5);
+        margin-block-start: sp(9);
+    }
+
+    &__rating {
+        align-items: center;
+        color: $ink-soft;
+        display: flex;
+        font-size: text("sm");
+        gap: sp(2.5);
+    }
+
+    &__stars {
+        color: $terra;
+        letter-spacing: 0.15em;
+    }
+
+    &__media {
+        position: relative;
+    }
+
+    // Forme de galet
+    &__frame {
+        aspect-ratio: 1;
+        background: $sand;
+        border-radius: 48% 52% 57% 43% / 45% 50% 50% 55%;
+        box-shadow: shadow("frame");
+        overflow: hidden;
+    }
+
+    &__image {
+        @include cover;
+    }
+
+    &__chip {
+        position: absolute;
+
+        &--top {
+            inset: 8% auto auto sp(-6.5);
+        }
+
+        &--bottom {
+            inset: auto sp(-5.5) 10% auto;
+        }
+
+        // Photo en pleine largeur : les étiquettes rentrent dans l'image
+        @include until(tablet) {
+            &--top {
+                inset-inline-start: sp(2.5);
+            }
+
+            &--bottom {
+                inset-inline-end: sp(2.5);
+            }
+        }
+    }
+}

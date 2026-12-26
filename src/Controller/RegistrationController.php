@@ -1,55 +1,47 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller;
 
-use App\Entity\User;
-use App\Form\RegistrationForm;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Account\MemberRegistration;
+use App\Account\RegistrationInput;
+use App\Form\RegistrationType;
+use App\Security\VisitorThrottle;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Contracts\Translation\TranslatorInterface;
+use Symfony\Component\Translation\TranslatableMessage;
 
 final class RegistrationController extends AbstractController
 {
     #[Route('/inscription', name: 'app_register', methods: ['GET', 'POST'])]
-    public function register(
+    public function __invoke(
         Request $request,
-        UserPasswordHasherInterface $userPasswordHasher,
+        MemberRegistration $registration,
         Security $security,
-        EntityManagerInterface $entityManager,
-        TranslatorInterface $translator,
+        VisitorThrottle $throttle,
+        RateLimiterFactoryInterface $registerLimiter,
     ): Response {
-        if ($this->getUser()) {
+        if (null !== $this->getUser()) {
             return $this->redirectToRoute('app_home');
         }
 
-        $user = new User();
-        $form = $this->createForm(RegistrationForm::class, $user);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            /** @var string $plainPassword */
-            $plainPassword = $form->get('plainPassword')->getData();
-            $user->setPassword($userPasswordHasher->hashPassword($user, $plainPassword));
-
-            $entityManager->persist($user);
-            $entityManager->flush();
-
-            $request->getSession()->set('toast', $translator->trans('toast.welcome', ['%name%' => $user->getFirstname()]));
-
-            return $security->login($user, 'form_login', 'main');
+        $form = $this->createForm(RegistrationType::class, new RegistrationInput());
+        if ($request->isMethod('POST')) {
+            $throttle->consume($registerLimiter);
+            $form->handleRequest($request);
+        }
+        if (!$form->isSubmitted() || !$form->isValid()) {
+            return $this->render('security/register.html.twig', ['registrationForm' => $form]);
         }
 
-        // En cas d'erreur, réafficher le split-screen avec l'onglet register actif
-        return $this->render('security/login.html.twig', [
-            'last_username' => '',
-            'error' => null,
-            'registrationForm' => $form,
-            'activeTab' => 'register',
-        ]);
+        $member = $registration->register($form->getData());
+        $this->addFlash('success', new TranslatableMessage('toast.welcome', ['%name%' => $member->getFirstname()]));
+
+        return $security->login($member, 'form_login', 'main') ?? $this->redirectToRoute('app_home');
     }
 }

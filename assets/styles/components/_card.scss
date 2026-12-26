@@ -1,0 +1,115 @@
+@use "../abstracts" as *;
+
+// Carte d'un produit. Le lien du titre s'étend à toute la carte ; le bouton d'ajout reste au-dessus.
+.card {
+    background: $paper;
+    border-radius: radius("xl");
+    display: flex;
+    flex-direction: column;
+    padding: sp(3.5);
+    position: relative;
+
+    // Ombre du survol sur un pseudo-élément : seule son opacité s'anime, c'est plus fluide
+    &::after {
+        border-radius: inherit;
+        box-shadow: shadow("raised");
+        content: "";
+        inset: 0;
+        opacity: 0;
+        pointer-events: none;
+        position: absolute;
+        transition: opacity dur(12) $ease-out;
+        z-index: z("below");
+    }
+
+    &:hover::after {
+        opacity: 1;
+    }
+
+    &__media {
+        aspect-ratio: 1;
+        background: $sand;
+        border-radius: radius("md");
+        overflow: hidden;
+    }
+
+    &__image {
+        @include cover;
+
+        transition: scale dur(20);
+    }
+
+    &:hover &__image {
+        scale: 1.06;
+    }
+
+    &__tag {
+        @include pill;
+
+        background: $terra;
+        color: $paper;
+        font-size: text("2xs");
+        font-weight: 700;
+        inset: sp(6.5) auto auto sp(6.5);
+        letter-spacing: 0.07em;
+        padding-block: sp(1.5);
+        position: absolute;
+        text-transform: uppercase;
+    }
+
+    &__body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: sp(1);
+        padding: sp(4) sp(2) sp(2);
+    }
+
+    &__name {
+        @include display-text("xl");
+
+        line-height: 1.05;
+    }
+
+    &__link::after {
+        content: "";
+        inset: 0;
+        position: absolute;
+    }
+
+    &__description {
+        color: $ink-soft;
+        flex: 1;
+        font-size: text("sm");
+    }
+
+    &__foot {
+        align-items: center;
+        display: flex;
+        justify-content: space-between;
+        margin-block-start: sp(3.5);
+    }
+
+    &__price {
+        @include display-text("xl", 700);
+    }
+
+    &__add {
+        @include bare-button;
+        @include circle(sp(11));
+
+        background: $ink;
+        color: $paper;
+        position: relative;
+        transition: background dur(6);
+
+        &:hover {
+            background: $terra;
+        }
+    }
+
+    &__add-icon {
+        block-size: sp(4.5);
+        inline-size: sp(4.5);
+    }
+}

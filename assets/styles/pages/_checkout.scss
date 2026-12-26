@@ -1,184 +1,75 @@
-@use "../abstracts/_all" as *;
+@use "../abstracts" as *;
 
-// ============================================================
-// CHECKOUT (paiement Stripe embarqué)
-// ============================================================
+// Page de paiement : cadre de Stripe à gauche, adresse et récapitulatif à droite.
 .checkout {
-    @include container;
-    padding-block: 130px 5rem;
+    align-items: start;
+    display: grid;
+    gap: sp(12);
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
 
-    @media screen and (max-width: $breakpoint-tablette) {
-        padding-block: 110px 4rem;
+    @include until(tablet) {
+        grid-template-columns: minmax(0, 1fr);
     }
 
     &__title {
-        font-family: $fontDisplay;
-        font-size: clamp(32px, 5vw, 52px);
-        font-weight: $fw-700;
-        letter-spacing: -0.03em;
-        margin-bottom: 2.5rem;
-        color: $ink;
+        margin-block-end: sp(10);
     }
 
-    &__grid {
+    // Avant le paiement sur téléphone : on relit sa commande, puis on paie
+    &__summary {
         display: grid;
-        grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-        gap: 3rem;
-        align-items: start;
+        gap: sp(6);
 
-        @media screen and (max-width: $breakpoint-tablette) {
-            grid-template-columns: minmax(0, 1fr);
+        @include until(tablet) {
+            order: -1;
         }
     }
 
-    &__main {
-        min-width: 0;
-    }
-
-    &__aside {
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 1.5rem;
-
-        @media screen and (max-width: $breakpoint-tablette) {
-            order: -1; // récap au-dessus du paiement sur mobile
-        }
-    }
-
-    // Encart "mode test"
-    &__test-hint {
-        background: rgba($olive, 0.12);
+    // Carte fictive à employer
+    &__notice {
+        background: tint($olive, "medium");
         border: 1px dashed $olive-deep;
-        border-radius: $radius-md;
-        padding: 0.85rem 1rem;
-        font-size: $fs-body-sm;
-        color: $ink;
-        margin-bottom: 1.5rem;
-
-        strong { display: block; color: $olive-deep; margin-bottom: 0.15rem; }
-        code {
-            font-family: ui-monospace, monospace;
-            background: rgba($ink, 0.06);
-            padding: 0.1rem 0.4rem;
-            border-radius: 6px;
-        }
+        border-radius: radius("md");
+        font-size: text("sm");
+        margin-block-end: sp(6);
+        padding: sp(3.5) sp(4);
     }
 
-    &__payment-element {
-        margin-bottom: 1.25rem;
-        min-height: 40px;
+    &__notice-title {
+        color: $olive-deep;
+        display: block;
+    }
+
+    &__card-number {
+        background: tint($ink, "soft");
+        border-radius: radius("sm");
+        padding: sp(0.5) sp(1.5);
+    }
+
+    &__frame {
+        margin-block-end: sp(5);
+        min-block-size: sp(10);
     }
 
     &__error {
-        color: $terra-deep;
-        font-size: $fs-body-sm;
-        min-height: 1.2em;
-        margin-bottom: 0.75rem;
-    }
-
-    // Cartes récap (adresse + commande)
-    &__card {
-        background: $paper;
-        border-radius: $radius-xl;
-        padding: 1.75rem;
-        box-shadow: $shadow-card;
-    }
-
-    &__card-title {
-        font-family: $fontDisplay;
-        font-size: $fs-h3;
-        font-weight: $fw-600;
-        color: $ink;
-        margin-bottom: 1rem;
+        color: $danger;
+        font-size: text("sm");
+        margin-block-end: sp(3);
+        min-block-size: 1lh;
     }
 
     &__address {
-        font-size: $fs-body-sm;
         color: $ink-soft;
-        line-height: 1.6;
-        margin-bottom: 0.75rem;
+        font-size: text("sm");
+        margin-block-end: sp(3);
     }
 
     &__line {
+        color: $ink-soft;
         display: flex;
+        font-size: text("sm");
+        gap: sp(4);
         justify-content: space-between;
-        gap: 1rem;
-        font-size: $fs-body-sm;
-        color: $ink-soft;
-        padding: 0.35rem 0;
-    }
-
-    &__row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 0.5rem 0;
-        font-size: $fs-body-sm;
-        color: $ink-soft;
-
-        &--discount { color: $olive-deep; }
-
-        &--total {
-            margin-top: 0.5rem;
-            padding-top: 1rem;
-            border-top: 2px solid $line;
-            font-family: $fontDisplay;
-            font-size: $fs-price;
-            font-weight: $fw-700;
-            color: $ink;
-        }
-    }
-}
-
-// ============================================================
-// RÉSULTAT CHECKOUT (succès / échec)
-// ============================================================
-.checkout-result {
-    @include container;
-    padding-block: 150px 6rem;
-    text-align: center;
-    max-width: 620px;
-
-    &__icon {
-        width: 88px;
-        height: 88px;
-        border-radius: 50%;
-        display: grid;
-        place-items: center;
-        margin: 0 auto 1.75rem;
-
-        svg { width: 44px; height: 44px; }
-
-        &--ok { background: rgba($ok, 0.14); color: $ok; }
-        &--ko { background: rgba($terra, 0.14); color: $terra; }
-    }
-
-    &__title {
-        font-family: $fontDisplay;
-        font-size: clamp(28px, 4vw, 44px);
-        font-weight: $fw-700;
-        color: $ink;
-        margin-bottom: 1rem;
-    }
-
-    &__lead {
-        color: $ink-soft;
-        font-size: $fs-body;
-        line-height: 1.6;
-        margin-bottom: 1rem;
-    }
-
-    &__order {
-        font-size: $fs-body;
-        color: $ink;
-        margin-bottom: 2rem;
-    }
-
-    &__actions {
-        display: flex;
-        gap: 1rem;
-        justify-content: center;
-        flex-wrap: wrap;
+        padding-block: sp(1.5);
     }
 }

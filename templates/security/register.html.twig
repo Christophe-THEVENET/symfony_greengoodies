@@ -1,0 +1,20 @@
+{% extends 'security/_layout.html.twig' %}
+
+{% block title %}{{ 'auth.submit_register'|trans }} — GreenGoodies{% endblock %}
+
+{% block form %}
+    <h1 class="sr-only">{{ 'auth.submit_register'|trans }}</h1>
+    {{ form_start(registrationForm) }}
+        {{ form_row(registrationForm.firstname) }}
+        {{ form_row(registrationForm.lastname) }}
+        {{ form_row(registrationForm.email) }}
+        {{ form_row(registrationForm.plainPassword.first) }}
+        {{ form_row(registrationForm.plainPassword.second) }}
+        {{ form_row(registrationForm.agreeTerms) }}
+        <p class="auth__terms">
+            <a class="link-button" href="{{ path('app_legal_terms') }}">{{ 'footer.terms'|trans }}</a>
+            <a class="link-button" href="{{ path('app_legal_privacy') }}">{{ 'footer.privacy'|trans }}</a>
+        </p>
+        <button type="submit" class="button button--solid button--large button--block">{{ 'auth.submit_register'|trans }}</button>
+    {{ form_end(registrationForm) }}
+{% endblock %}

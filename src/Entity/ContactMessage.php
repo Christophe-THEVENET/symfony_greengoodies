@@ -1,12 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
+use App\Contact\ContactInput;
 use App\Repository\ContactMessageRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * Message du formulaire de contact, effacé au bout d'un an (App\Contact\ContactMessagePurge).
+ */
 #[ORM\Entity(repositoryClass: ContactMessageRepository::class)]
 #[ORM\Table(name: 'contact_message')]
 class ContactMessage
@@ -17,37 +22,33 @@ class ContactMessage
     private ?int $id = null;
 
     #[ORM\Column(length: 100)]
-    #[Assert\NotBlank(message: 'Le nom est obligatoire.')]
-    #[Assert\Length(min: 2, max: 100, maxMessage: 'Le nom ne peut pas dépasser {{ limit }} caractères.')]
-    private ?string $name = null;
+    private string $name;
 
     #[ORM\Column(length: 180)]
-    #[Assert\NotBlank(message: 'L\'email est obligatoire.')]
-    #[Assert\Email(message: 'L\'email n\'est pas valide.')]
-    private ?string $email = null;
+    private string $email;
 
     #[ORM\Column(length: 150)]
-    #[Assert\NotBlank(message: 'Le sujet est obligatoire.')]
-    #[Assert\Length(max: 150)]
-    private ?string $subject = null;
+    private string $subject;
 
     #[ORM\Column(type: Types::TEXT)]
-    #[Assert\NotBlank(message: 'Le message est obligatoire.')]
-    #[Assert\Length(min: 10, max: 5000, minMessage: 'Le message doit contenir au moins {{ limit }} caractères.')]
-    private ?string $message = null;
+    private string $message;
 
+    // Plus jamais remplie : l'adresse IP ne servait à rien. Colonne à supprimer (docs/todo.md)
     #[ORM\Column(length: 45, nullable: true)]
     private ?string $ipAddress = null;
 
     #[ORM\Column]
     private bool $handled = false;
 
-    #[ORM\Column]
-    private ?\DateTimeImmutable $createdAt = null;
-
-    public function __construct()
-    {
-        $this->createdAt = new \DateTimeImmutable();
+    public function __construct(
+        ContactInput $input,
+        #[ORM\Column]
+        private \DateTimeImmutable $createdAt,
+    ) {
+        $this->name = $input->name;
+        $this->email = $input->email;
+        $this->subject = $input->subject;
+        $this->message = $input->message;
     }
 
     public function getId(): ?int
@@ -55,52 +56,24 @@ class ContactMessage
         return $this->id;
     }
 
-    public function getName(): ?string
+    public function getName(): string
     {
         return $this->name;
     }
 
-    public function setName(string $name): static
-    {
-        $this->name = $name;
-
-        return $this;
-    }
-
-    public function getEmail(): ?string
+    public function getEmail(): string
     {
         return $this->email;
     }
 
-    public function setEmail(string $email): static
-    {
-        $this->email = $email;
-
-        return $this;
-    }
-
-    public function getSubject(): ?string
+    public function getSubject(): string
     {
         return $this->subject;
     }
 
-    public function setSubject(string $subject): static
-    {
-        $this->subject = $subject;
-
-        return $this;
-    }
-
-    public function getMessage(): ?string
+    public function getMessage(): string
     {
         return $this->message;
-    }
-
-    public function setMessage(string $message): static
-    {
-        $this->message = $message;
-
-        return $this;
     }
 
     public function getIpAddress(): ?string
@@ -108,34 +81,13 @@ class ContactMessage
         return $this->ipAddress;
     }
 
-    public function setIpAddress(?string $ipAddress): static
-    {
-        $this->ipAddress = $ipAddress;
-
-        return $this;
-    }
-
     public function isHandled(): bool
     {
         return $this->handled;
     }
 
-    public function setHandled(bool $handled): static
-    {
-        $this->handled = $handled;
-
-        return $this;
-    }
-
-    public function getCreatedAt(): ?\DateTimeImmutable
+    public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
-    }
-
-    public function setCreatedAt(\DateTimeImmutable $createdAt): static
-    {
-        $this->createdAt = $createdAt;
-
-        return $this;
     }
 }

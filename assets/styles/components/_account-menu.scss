@@ -1,0 +1,75 @@
+@use "../abstracts" as *;
+
+// Menu du compte, dans l'en-tête : s'ouvre au survol, au clic et au clavier.
+.account-menu {
+    position: relative;
+
+    &__trigger {
+        @include bare-button;
+
+        align-items: center;
+        display: inline-flex;
+        font-size: text("sm");
+        font-weight: 600;
+        gap: sp(1);
+        padding: sp(1.5) sp(1);
+        transition: color dur(4);
+    }
+
+    &__chevron {
+        block-size: sp(3.5);
+        inline-size: sp(3.5);
+        transition: rotate dur(5);
+    }
+
+    // Collé au déclencheur : un vide entre les deux fermerait le menu au passage de la souris
+    &__dropdown {
+        background: $paper;
+        border: 1px solid $line;
+        border-radius: radius("md");
+        box-shadow: shadow("float");
+        display: grid;
+        gap: sp(0.5);
+        inset: 100% 0 auto auto;
+        min-inline-size: 11.875rem;
+        opacity: 0;
+        padding: sp(2);
+        position: absolute;
+        transform: translateY(sp(-1.5));
+        transition: opacity dur(4), transform dur(4), visibility dur(4);
+        visibility: hidden;
+    }
+
+    &__item {
+        @include bare-button;
+
+        border-radius: radius("sm");
+        display: block;
+        font-size: text("sm");
+        inline-size: 100%;
+        padding: sp(2.5) sp(3);
+        text-align: start;
+        transition: background dur(4), color dur(4);
+
+        &:hover {
+            background: $cream;
+            color: $terra-deep;
+        }
+    }
+
+    &:hover &__trigger {
+        color: $terra-deep;
+    }
+
+    &:hover &__chevron,
+    &__trigger[aria-expanded="true"] &__chevron {
+        rotate: 180deg;
+    }
+
+    &:hover &__dropdown,
+    &__trigger[aria-expanded="true"] + &__dropdown {
+        opacity: 1;
+        transform: none;
+        visibility: visible;
+    }
+}

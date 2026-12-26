@@ -1,0 +1,21 @@
+@use "../abstracts" as *;
+
+// Petite action discrète, soulignée comme un lien.
+.link-button {
+    @include bare-button;
+
+    color: $ink-soft;
+    display: inline-block;
+    font-size: text("sm");
+    padding-block: sp(0.5);
+    text-decoration: underline;
+    transition: color dur(4);
+
+    &:hover {
+        color: $terra-deep;
+    }
+
+    &--danger:hover {
+        color: $danger;
+    }
+}

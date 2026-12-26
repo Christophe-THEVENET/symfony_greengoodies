@@ -1,0 +1,23 @@
+@use "../abstracts" as *;
+
+// En-tête du compte : initiales et nom du membre.
+.member {
+    align-items: center;
+    display: flex;
+    gap: sp(6);
+    margin-block-end: sp(10);
+
+    &__initials {
+        @include circle(sp(16));
+        @include display-text("xl", 700);
+
+        background: $ink;
+        color: $paper;
+    }
+
+    &__since {
+        color: $ink-soft;
+        font-size: text("sm");
+        margin-block-start: sp(1);
+    }
+}

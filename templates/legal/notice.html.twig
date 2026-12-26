@@ -1,0 +1,23 @@
+{# Texte fixe, en français : langue du droit applicable. Hébergeur : mentions légales de LWS (lws.fr). #}
+{% extends 'legal/_layout.html.twig' %}
+
+{% block heading %}Mentions légales{% endblock %}
+{% block meta_description %}Mentions légales de GreenGoodies, boutique de démonstration : éditeur, hébergeur et propriété des contenus.{% endblock %}
+
+{% block text %}
+    <div lang="fr">
+        <p><strong>GreenGoodies est un site de démonstration.</strong> La boutique, ses produits et ses avis sont fictifs : rien n’y est vendu, aucun paiement n’est encaissé et aucun colis n’est expédié.</p>
+
+        <h2>Éditeur</h2>
+        <p>Christophe Thévenet (Digitob), développeur web indépendant et directeur de la publication. Coordonnées : <a href="https://christophethevenet.fr" rel="noopener">christophethevenet.fr</a>.</p>
+
+        <h2>Hébergement</h2>
+        <p>LWS (Ligne Web Services), SAS, RCS Paris B 851 993 683, 10 rue de Penthièvre, 75008 Paris, <a href="https://www.lws.fr/" rel="noopener">lws.fr</a>. Le site et ses données sont hébergés en France.</p>
+
+        <h2>Contenus</h2>
+        <p>Le code du site est public, sur <a href="https://github.com/Christophe-THEVENET/symfony_greengoodies" rel="noopener">GitHub</a>. Les textes et les photos servent à la démonstration.</p>
+
+        <h2>Données personnelles</h2>
+        <p>Ce que le site enregistre, et pourquoi, est décrit dans la page <a href="{{ path('app_legal_privacy') }}">Confidentialité</a>.</p>
+    </div>
+{% endblock %}

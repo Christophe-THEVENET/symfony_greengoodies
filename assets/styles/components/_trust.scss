@@ -1,0 +1,39 @@
+@use "../abstracts" as *;
+
+// Engagements de la boutique, sous la fiche produit.
+.trust {
+    @include container;
+
+    border-block-start: 1px solid $line;
+    display: grid;
+    gap: sp(8);
+    grid-template-columns: repeat(4, 1fr);
+    padding-block: sp(16);
+    text-align: center;
+
+    @include until(tablet) {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include until(mobile) {
+        grid-template-columns: 1fr;
+    }
+
+    &__icon {
+        block-size: sp(8);
+        color: $olive;
+        inline-size: sp(8);
+        margin: 0 auto sp(3);
+    }
+
+    &__title {
+        @include display-text("sm");
+
+        margin-block-end: sp(1);
+    }
+
+    &__text {
+        color: $ink-soft;
+        font-size: text("xs");
+    }
+}

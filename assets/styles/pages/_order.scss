@@ -1,0 +1,86 @@
+@use "../abstracts" as *;
+
+// Une commande du membre.
+.order {
+    align-items: center;
+    background: $paper;
+    border-radius: radius("lg");
+    box-shadow: shadow("card");
+    display: flex;
+    gap: sp(5);
+    padding: sp(5);
+
+    @include until(mobile) {
+        flex-wrap: wrap;
+        gap: sp(3);
+    }
+
+    // Photos qui se chevauchent
+    &__photos {
+        display: flex;
+        flex-shrink: 0;
+    }
+
+    &__photo {
+        block-size: sp(12);
+        border: 2px solid $paper;
+        border-radius: radius("sm");
+        inline-size: sp(12);
+        object-fit: cover;
+
+        + .order__photo {
+            margin-inline-start: sp(-4);
+        }
+    }
+
+    &__number {
+        @include display-text("sm");
+    }
+
+    &__status {
+        @include pill;
+
+        &--delivered {
+            background: tint($olive-deep, "medium");
+            color: $olive-deep;
+        }
+
+        &--transit {
+            background: tint($terra, "medium");
+            color: $terra-deep;
+        }
+    }
+
+    &__total {
+        @include display-text("base");
+
+        margin-inline-start: auto;
+        white-space: nowrap;
+    }
+
+    &__date {
+        color: $ink-soft;
+        font-size: text("xs");
+    }
+
+    &__invoice {
+        @include pill;
+
+        align-items: center;
+        border: 1px solid $line-strong;
+        color: $terra-deep;
+        display: inline-flex;
+        gap: sp(1.5);
+        padding-block: sp(1.5);
+        transition: background dur(4);
+
+        &:hover {
+            background: tint($terra, "soft");
+        }
+    }
+
+    &__invoice-icon {
+        block-size: sp(4);
+        inline-size: sp(4);
+    }
+}

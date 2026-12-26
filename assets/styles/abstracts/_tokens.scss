@@ -1,0 +1,93 @@
+// Valeurs du design. Une valeur qui manque s'ajoute ici, jamais dans un bloc.
+
+// ---------- Couleurs ----------
+// Contraste vérifié : 4,5:1 au moins pour un texte (WCAG 2.2 AA)
+$cream: #ede3da; // fond des pages
+$paper: #fbf7f4; // surfaces posées sur le fond
+$sand: #f0e6de; // attente d'une photo
+$ink: #3a2d29; // texte
+$ink-soft: #6e5a52; // texte secondaire
+$terra: #a2594f; // accent : boutons, grands titres
+$terra-deep: #894639; // accent en petit texte, survol des boutons
+$clay: #ce8c7e; // touches décoratives
+$olive: #7e9c89; // icônes, logo
+$olive-deep: #516458; // réussite, remise, surfaces vertes
+$night: #28303e; // première carte des valeurs
+$danger: #b03024; // suppression, erreurs
+$line: rgb(58 45 41 / 16%); // filets
+$line-strong: #8f7f78; // contour des champs (3:1)
+
+// ---------- Voiles : tint($ink, "faint") ----------
+$tints: (
+    "faint": 4%,
+    "soft": 8%,
+    "medium": 12%,
+    "strong": 40%,
+    "bold": 60%,
+    "solid": 92%,
+);
+
+// ---------- Polices ----------
+$font-display: "Bricolage Grotesque", serif;
+$font-body: "Hanken Grotesk", sans-serif;
+
+// ---------- Tailles de texte : text(sm) ----------
+$text-sizes: (
+    "2xs": 0.6875rem,
+    "xs": 0.75rem,
+    "sm": 0.875rem,
+    "md": 0.9375rem,
+    "base": 1.0625rem,
+    "lg": 1.1875rem,
+    "xl": 1.3125rem,
+    "2xl": 1.5rem,
+    "3xl": 1.875rem,
+    "4xl": 2.625rem,
+    "5xl": 3.75rem,
+    // Titres : grandissent avec l'écran
+    "title-small": clamp(1.5rem, 3vw, 2.2rem),
+    "title-page": clamp(2rem, 5vw, 3.25rem),
+    "title-section": clamp(2.25rem, 5vw, 4.25rem),
+    "title-display": clamp(2.5rem, 6vw, 4.875rem),
+    "title-hero": clamp(min(3.5rem, 15vw), 9vw, 8rem),
+);
+
+// ---------- Rayons : radius(md) ----------
+$radii: (
+    "sm": 0.5rem,
+    "md": 0.75rem,
+    "lg": 1.125rem,
+    "xl": 1.5rem,
+    "2xl": 2rem,
+    "full": 62.5rem,
+);
+
+// ---------- Ombres : shadow(card) ----------
+$shadows: (
+    "card": 0 4px 24px rgb(58 45 41 / 8%),
+    "raised": 0 12px 40px rgb(58 45 41 / 14%),
+    "button": 0 4px 16px rgb(162 89 79 / 30%),
+    "float": 0 20px 40px -22px rgb(50 36 27 / 60%),
+    "frame": 0 40px 80px -44px rgb(50 36 27 / 50%),
+);
+
+// ---------- Couches d'empilement : z(header) ----------
+$layers: (
+    "below": -1,
+    "grain": 1,
+    "content": 2,
+    "menu": 70,
+    "header": 80,
+    "toasts": 90,
+);
+
+// ---------- Écrans : @include until(tablet) ----------
+$breakpoints: (
+    "small": 380px,
+    "mobile": 680px,
+    "tablet": 980px,
+);
+
+// ---------- Mouvements ----------
+$ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+$ease-reveal: cubic-bezier(0.2, 0.7, 0.2, 1);

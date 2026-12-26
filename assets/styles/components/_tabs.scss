@@ -1,0 +1,32 @@
+@use "../abstracts" as *;
+
+// Le filet de l'onglet affiché recouvre celui de la liste
+$border: 2px;
+
+// Onglets « Connexion » et « Inscription » : deux pages, deux liens.
+.tabs {
+    border-block-end: $border solid $line;
+    display: flex;
+    margin-block-end: sp(8);
+
+    &__link {
+        @include display-text("base");
+
+        border-block-end: $border solid transparent;
+        color: $ink-soft;
+        flex: 1;
+        margin-block-end: -$border;
+        padding-block: sp(3);
+        text-align: center;
+        transition: color dur(4);
+
+        &:hover {
+            color: $ink;
+        }
+
+        &[aria-current] {
+            border-block-end-color: $terra;
+            color: $ink;
+        }
+    }
+}

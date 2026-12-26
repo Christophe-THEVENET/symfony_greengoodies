@@ -1,54 +1,28 @@
-import { Controller } from "@hotwired/stimulus";
+import { Controller } from '@hotwired/stimulus';
+import { send } from '../lib/http.js';
+import { errorMessage } from '../lib/toast.js';
 
+/** Inscription à la newsletter, sans quitter la page. */
+/* stimulusFetch: 'lazy' */
 export default class extends Controller {
-    static targets = ["input", "button"];
+    static targets = ['email', 'message'];
     static values = { url: String };
 
     async subscribe(event) {
         event.preventDefault();
-        const input = this.inputTarget;
-        const email = input.value.trim();
-
-        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            this._msg("Veuillez entrer un email valide.", "error");
+        if (this.isPending) {
             return;
         }
-
-        // Anti-spam : on bloque le bouton le temps de la requête
-        if (this.pending) return;
-        this.pending = true;
-        if (this.hasButtonTarget) this.buttonTarget.disabled = true;
+        this.isPending = true;
 
         try {
-            const response = await fetch(this.urlValue, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                    "X-Requested-With": "XMLHttpRequest",
-                },
-                body: JSON.stringify({ email }),
-            });
-            const data = await response.json();
-            this._msg(data.message, data.success ? "ok" : "error");
-            if (data.success) input.value = "";
-        } catch (e) {
-            this._msg("Une erreur est survenue. Réessayez plus tard.", "error");
+            const { message } = await send('POST', this.urlValue, { email: this.emailTarget.value });
+            this.messageTarget.textContent = message;
+            this.emailTarget.value = '';
+        } catch (error) {
+            this.messageTarget.textContent = errorMessage(error);
         } finally {
-            this.pending = false;
-            if (this.hasButtonTarget) this.buttonTarget.disabled = false;
+            this.isPending = false;
         }
-    }
-
-    _msg(text, type) {
-        const inner = this.element.closest(".news__inner");
-        if (!inner) return;
-        const old = inner.querySelector(".news__msg");
-        if (old) old.remove();
-
-        const el = document.createElement("p");
-        el.className = "news__msg news__msg--" + type;
-        el.textContent = text;
-        inner.appendChild(el);
-        setTimeout(() => el.remove(), 4000);
     }
 }

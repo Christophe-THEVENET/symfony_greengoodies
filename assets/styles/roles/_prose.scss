@@ -1,0 +1,46 @@
+@use "../abstracts" as *;
+
+// Texte long : pages légales. Seul endroit où des éléments HTML sont mis en forme sans classe.
+.prose {
+    max-inline-size: 60rem;
+
+    :where(h2) {
+        @include display-text("2xl");
+
+        margin-block: sp(10) sp(3);
+    }
+
+    :where(p, ul, table) {
+        margin-block-start: sp(4);
+    }
+
+    :where(ul) {
+        list-style: disc;
+        padding-inline-start: sp(5);
+    }
+
+    :where(a) {
+        text-decoration: underline;
+
+        &:hover {
+            color: $terra-deep;
+        }
+    }
+
+    :where(table) {
+        border-collapse: collapse;
+        font-size: text("md");
+        inline-size: 100%;
+    }
+
+    :where(th, td) {
+        border-block-end: 1px solid $line;
+        padding: sp(3) sp(4) sp(3) 0;
+        text-align: start;
+        vertical-align: top;
+
+        @include until(small) {
+            padding-inline-end: sp(2);
+        }
+    }
+}

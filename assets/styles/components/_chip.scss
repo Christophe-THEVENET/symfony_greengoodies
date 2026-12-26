@@ -1,0 +1,41 @@
+@use "../abstracts" as *;
+
+// Étiquette flottante sur la photo de l'accueil.
+.chip {
+    align-items: center;
+    background: $paper;
+    border-radius: radius("lg");
+    box-shadow: shadow("float");
+    display: flex;
+    gap: sp(3);
+    line-height: 1.1;
+    padding: sp(3.5) sp(4.5);
+
+    @include until(tablet) {
+        padding: sp(2.5) sp(3.5);
+    }
+
+    &__icon {
+        @include circle(sp(10));
+        @include display-text("base", 700);
+
+        background: $olive;
+        border-radius: radius("md");
+        color: $paper;
+    }
+
+    &__title {
+        @include display-text("xl", 700);
+
+        display: block;
+        white-space: nowrap;
+    }
+
+    &__text {
+        color: $ink-soft;
+        font-size: text("2xs");
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+}

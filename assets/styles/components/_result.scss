@@ -1,0 +1,46 @@
+@use "../abstracts" as *;
+
+// Page qui annonce un résultat : paiement réussi ou non, erreur.
+.result {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: sp(4);
+    margin-inline: auto;
+    max-inline-size: 38.75rem;
+    padding: sp(37.5) sp(8) sp(24);
+    text-align: center;
+
+    &__badge {
+        @include circle(sp(22));
+
+        margin-block-end: sp(3);
+
+        &--success {
+            background: tint($olive-deep, "medium");
+            color: $olive-deep;
+        }
+
+        &--failure {
+            background: tint($terra, "medium");
+            color: $terra;
+        }
+    }
+
+    &__icon {
+        block-size: sp(11);
+        inline-size: sp(11);
+    }
+
+    &__lead {
+        color: $ink-soft;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: sp(4);
+        justify-content: center;
+        margin-block-start: sp(4);
+    }
+}

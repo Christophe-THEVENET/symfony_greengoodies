@@ -1,0 +1,27 @@
+{# Commandes payées, la plus récente en premier #}
+{% if orders %}
+    <ul class="orders">
+        {% for order in orders %}
+            {# Suivi fictif : la démonstration ne livre rien, une commande est « livrée » au bout de cinq jours #}
+            {% set delivered = order.paidAt < date('-5 days') %}
+            <li class="order">
+                <div class="order__photos">
+                    {% for item in order.items %}
+                        {{ include('_partials/_product-image.html.twig', {file: item.productImage ?? 'savon.png', alt: item.productName|trans({}, 'products'), class: 'order__photo'}) }}
+                    {% endfor %}
+                </div>
+                <p class="order__number">#{{ order.orderNumber }}</p>
+                <p class="order__status order__status--{{ delivered ? 'delivered' : 'transit' }}">{{ (delivered ? 'account.status_delivered' : 'account.status_transit')|trans }}</p>
+                <p class="order__total">{{ order.totalCents|price }}</p>
+                <p class="order__date"><time datetime="{{ order.paidAt|date('Y-m-d') }}">{{ order.paidAt|date('d/m/Y') }}</time></p>
+                {# Fichier à télécharger : hors de la navigation de Turbo #}
+                <a class="order__invoice" href="{{ path('app_order_invoice', {id: order.id}) }}" data-turbo="false">
+                    {{ include('_partials/_icon.html.twig', {name: 'download', class: 'order__invoice-icon', stroke: 1.8}) }}
+                    {{ 'account.invoice'|trans }}<span class="sr-only"> {{ order.orderNumber }}</span>
+                </a>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p class="account__empty">{{ 'account.no_orders'|trans }}</p>
+{% endif %}

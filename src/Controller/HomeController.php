@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller;
 
 use App\Repository\ProductRepository;
@@ -9,22 +11,17 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class HomeController extends AbstractController
 {
-    // Tags produits pour la démo (par ID)
-    private const PRODUCT_TAGS = [
-        1 => 'Best-seller',
-        2 => 'Nouveau',
-        5 => 'Favori',
-        9 => 'Artisanal',
+    /** Étiquettes de la maquette : la boutique de démonstration ne mesure pas ses ventes. */
+    private const array TAGS = [
+        'kit-d-hygiene-recyclable' => 'best_seller',
+        'shot-tropical' => 'new',
+        'bougie-lavande-patchouli' => 'favorite',
+        'savon-bio' => 'handmade',
     ];
 
-    #[Route('/', name: 'app_home')]
-    public function index(ProductRepository $productRepository): Response
+    #[Route('/', name: 'app_home', methods: ['GET'])]
+    public function __invoke(ProductRepository $products): Response
     {
-        $products = $productRepository->findBy([], ['id' => 'ASC']);
-
-        return $this->render('home/index.html.twig', [
-            'products' => $products,
-            'productTags' => self::PRODUCT_TAGS,
-        ]);
+        return $this->render('home/index.html.twig', ['products' => $products->findCatalogue(), 'tags' => self::TAGS]);
     }
 }

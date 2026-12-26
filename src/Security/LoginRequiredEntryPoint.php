@@ -1,32 +1,41 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Security;
 
+use App\Http\UserFacingException;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 use Symfony\Component\Security\Http\EntryPoint\AuthenticationEntryPointInterface;
-use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
- * Point d'entrée du firewall : quand un utilisateur non connecté tente
- * d'accéder à une page protégée (ex. le paiement), on dépose un message en
- * session (affiché en toast sur la page de login) avant de rediriger.
+ * Page privée demandée sans être connecté : page de connexion, avec un mot d'explication. Un script du site reçoit une
+ * erreur 401, qu'il sait afficher.
  */
-final class LoginRequiredEntryPoint implements AuthenticationEntryPointInterface
+final readonly class LoginRequiredEntryPoint implements AuthenticationEntryPointInterface
 {
-    public function __construct(
-        private UrlGeneratorInterface $urlGenerator,
-        private TranslatorInterface $translator,
-    ) {}
+    private const string MESSAGE = 'toast.login_required';
+
+    public function __construct(private UrlGeneratorInterface $urls)
+    {
+    }
 
     public function start(Request $request, ?AuthenticationException $authException = null): Response
     {
-        // Message repris par base.html.twig (session PHP -> sessionStorage -> toast)
-        $request->getSession()->set('error', $this->translator->trans('toast.login_required'));
+        if ('json' === $request->attributes->get('_format')) {
+            throw new UserFacingException(Response::HTTP_UNAUTHORIZED, self::MESSAGE, $authException);
+        }
 
-        return new RedirectResponse($this->urlGenerator->generate('app_login'));
+        $session = $request->getSession();
+        if ($session instanceof FlashBagAwareSessionInterface) {
+            $session->getFlashBag()->set('error', self::MESSAGE);
+        }
+
+        return new RedirectResponse($this->urls->generate('app_login'));
     }
 }

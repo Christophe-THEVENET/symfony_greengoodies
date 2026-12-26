@@ -1,0 +1,61 @@
+@use "../abstracts" as *;
+
+// Menu plein écran du téléphone. Toujours présent, mais caché tant qu'il n'est pas ouvert : son apparition s'anime.
+.mobile-nav {
+    align-items: center;
+    background: $cream;
+    display: flex;
+    flex-direction: column;
+    gap: sp(14);
+    inset: 0;
+    justify-content: center;
+    opacity: 0;
+    overflow-y: auto;
+    padding: sp(6);
+    position: fixed;
+    transform: translateY(sp(-3));
+    transition: opacity dur(6) $ease-out, transform dur(7) $ease-out, visibility dur(6);
+    visibility: hidden;
+    z-index: z("menu");
+
+    &.is-open {
+        opacity: 1;
+        transform: none;
+        visibility: visible;
+    }
+
+    &__account,
+    &__list {
+        align-items: center;
+        display: flex;
+        flex-direction: column;
+    }
+
+    &__account {
+        gap: sp(2);
+    }
+
+    &__list {
+        gap: sp(6);
+    }
+
+    &__user {
+        @include pill;
+
+        background: tint($terra, "medium");
+        color: $terra-deep;
+        font-size: text("md");
+        padding: sp(2) sp(5);
+    }
+
+    &__link {
+        @include bare-button;
+        @include display-text("3xl", 400);
+
+        &--small {
+            color: $ink-soft;
+            font-family: $font-body;
+            font-size: text("lg");
+        }
+    }
+}

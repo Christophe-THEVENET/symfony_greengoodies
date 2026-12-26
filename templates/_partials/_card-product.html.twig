@@ -1,15 +1,23 @@
-<article class="card" data-reveal>
-    <a class="card__media" href="{{ path('app_product_show', { slug: product.slug }) }}" aria-label="{{ product.name }}">
-        <img src="{{ asset('img/products/' ~ product.imageFilename) }}" alt="{{ product.name }}" loading="lazy" />
-    </a>
+{#
+  Carte d'un produit. Un seul lien, étendu à toute la carte ; le bouton d'ajout reste au-dessus.
+  - product ; delay : retard d'apparition, en millisecondes
+  - tag : étiquette facultative (« product.tag_… »)
+#}
+{% set name = product.name|trans({}, 'products') %}
+<article class="card" data-reveal data-reveal-delay="{{ delay|default(0) }}">
+    <div class="card__media">
+        {{ include('_partials/_product-image.html.twig', {file: product.imageFilename, alt: '', class: 'card__image'}) }}
+        {% if tag|default %}<p class="card__tag">{{ ('product.tag_' ~ tag)|trans }}</p>{% endif %}
+    </div>
     <div class="card__body">
-        <h3 class="card__name"><a href="{{ path('app_product_show', { slug: product.slug }) }}">{{ product.name|trans }}</a></h3>
-        <p class="card__desc">{{ product.shortDescription|trans }}</p>
+        <h3 class="card__name"><a class="card__link" href="{{ path('app_product_show', {slug: product.slug}) }}">{{ name }}</a></h3>
+        <p class="card__description">{{ product.shortDescription|trans({}, 'products') }}</p>
         <div class="card__foot">
-            <span class="card__price">{{ product.price|number_format(2, ',', ' ') }}€</span>
-            <a class="card__add" href="{{ path('app_product_show', { slug: product.slug }) }}" aria-label="{{ product.name }}">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-            </a>
+            <p class="card__price">{{ product.priceCents|price }}</p>
+            <button type="button" class="card__add" {{ stimulus_controller('add-to-cart', {url: path('app_cart_add', {id: product.id})}) }} {{ stimulus_action('add-to-cart', 'add') }}>
+                {{ include('_partials/_icon.html.twig', {name: 'plus', class: 'card__add-icon'}) }}
+                <span class="sr-only">{{ 'product.add_named'|trans({'%name%': name}) }}</span>
+            </button>
         </div>
     </div>
 </article>

@@ -1,57 +1,64 @@
-@use "../abstracts/_all" as *;
+@use "../abstracts" as *;
 
 .footer {
-    padding: 80px 0 36px;
+    padding-block: sp(20) sp(9);
     position: relative;
-    z-index: 2;
+    z-index: z("content");
 
     &__top {
+        border-block-end: 1px solid $line;
         display: grid;
+        gap: sp(10);
         grid-template-columns: 1.6fr 1fr 1fr 1fr;
-        gap: 40px;
-        padding-bottom: 50px;
-        border-bottom: 1px solid $line;
+        padding-block-end: sp(12.5);
 
-        @media (max-width: $breakpoint-tablette) { grid-template-columns: 1fr 1fr; }
-        @media (max-width: $breakpoint-mobile) { grid-template-columns: 1fr; }
+        @include until(tablet) {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        @include until(mobile) {
+            grid-template-columns: 1fr;
+        }
     }
 
-    &__brand .logo { margin-bottom: 18px; }
-
-    &__brand p {
+    &__tagline {
         color: $ink-soft;
-        font-size: 15px;
-        max-width: 300px;
+        font-size: text("md");
+        margin-block-start: sp(4.5);
+        max-inline-size: 18.75rem;
+    }
+
+    &__title {
+        @include display-text("sm");
+
+        color: $terra-deep;
+        letter-spacing: 0.14em;
+        margin-block-end: sp(4);
+        text-transform: uppercase;
+    }
+
+    &__item {
+        color: $ink-soft;
+        font-size: text("md");
+        padding-block: sp(1.5);
     }
 
     &__link {
-        display: block;
-        color: $ink-soft;
-        font-size: 15px;
-        padding: 6px 0;
-        transition: color .3s;
+        transition: color dur(6);
 
-        &[href]:hover { color: $ink; }
-    }
-
-    &__col {
-        h2 {
-            font-family: $fontDisplay;
-            font-size: 13px;
-            letter-spacing: .14em;
-            text-transform: uppercase;
-            color: $terra;
-            margin-bottom: 16px;
+        &:hover {
+            color: $ink;
+            text-decoration: underline;
         }
     }
 
     &__bottom {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 20px;
-        padding-top: 24px;
-        font-size: 13px;
         color: $ink-soft;
+        display: flex;
+        flex-wrap: wrap;
+        font-size: text("sm");
+        gap: sp(2) sp(5);
+        justify-content: space-between;
+        padding-block-start: sp(6);
     }
 }

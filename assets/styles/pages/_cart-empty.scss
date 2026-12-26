@@ -1,0 +1,16 @@
+@use "../abstracts" as *;
+
+// Panier vide.
+.cart-empty {
+    color: $ink-soft;
+    display: grid;
+    gap: sp(2);
+    padding-block: sp(20);
+    text-align: center;
+
+    &__link {
+        color: $terra-deep;
+        font-weight: 600;
+        text-decoration: underline;
+    }
+}

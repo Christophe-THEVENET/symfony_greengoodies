@@ -1,0 +1,15 @@
+@use "../abstracts" as *;
+
+.product-grid {
+    display: grid;
+    gap: sp(6.5);
+    grid-template-columns: repeat(3, 1fr);
+
+    @include until(tablet) {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    @include until(mobile) {
+        grid-template-columns: 1fr;
+    }
+}

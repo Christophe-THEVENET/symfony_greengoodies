@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Controller;
 
 use App\Entity\Product;
@@ -11,22 +13,14 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class ProductController extends AbstractController
 {
-    #[Route('/produit/{slug}', name: 'app_product_show')]
-    public function show(
-        #[MapEntity(mapping: ['slug' => 'slug'])] Product $product,
-        ProductRepository $productRepository,
-    ): Response {
-        // Produits liés (4 autres produits aléatoires, hors celui affiché)
-        $relatedProducts = $productRepository->createQueryBuilder('p')
-            ->where('p.id != :currentId')
-            ->setParameter('currentId', $product->getId())
-            ->setMaxResults(4)
-            ->getQuery()
-            ->getResult();
+    private const int RELATED_PRODUCTS = 4;
 
+    #[Route('/produit/{slug}', name: 'app_product_show', methods: ['GET'])]
+    public function __invoke(#[MapEntity(mapping: ['slug' => 'slug'])] Product $product, ProductRepository $products): Response
+    {
         return $this->render('product/show.html.twig', [
             'product' => $product,
-            'relatedProducts' => $relatedProducts,
+            'relatedProducts' => $products->findOthers($product, self::RELATED_PRODUCTS),
         ]);
     }
 }

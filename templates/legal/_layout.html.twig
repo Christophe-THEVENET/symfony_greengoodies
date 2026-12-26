@@ -1,0 +1,11 @@
+{# Page de texte. Une page remplit « heading » et « text ». #}
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ block('heading') }} — GreenGoodies{% endblock %}
+
+{% block body %}
+    <article class="content prose">
+        <h1 class="title title--page">{% block heading %}{% endblock %}</h1>
+        {% block text %}{% endblock %}
+    </article>
+{% endblock %}

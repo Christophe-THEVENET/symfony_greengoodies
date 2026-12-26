@@ -1,0 +1,11 @@
+@use "../abstracts" as *;
+
+// Petite ligne en capitales au-dessus d'un titre.
+// Interface : --eyebrow-color, quand le fond n'est pas crème.
+.eyebrow {
+    color: var(--eyebrow-color, #{$terra-deep});
+    font-size: text("xs");
+    font-weight: 600;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+}

@@ -1,31 +1,36 @@
+# Plafonds de tentatives, par adresse IP sauf mention contraire. « lock_factory » : deux requêtes simultanées comptent
+# bien pour deux.
 framework:
     rate_limiter:
-        # Login formulaire (session-based)
-        login:
+        # Connexion au site et à l'API (App\Security\LoginRateLimiter)
+        login_per_visitor:
             policy: fixed_window
             limit: 5
             interval: 1 minute
+            lock_factory: lock.factory
 
-        # Login API JWT (stateless)
-        api_login:
+        # Par compte, quelles que soient les adresses IP : une attaque répartie sur mille machines est freinée aussi
+        login_per_account:
             policy: fixed_window
-            limit: 5
-            interval: 1 minute
+            limit: 30
+            interval: 15 minutes
+            lock_factory: lock.factory
 
-        # Inscription (anti-spam)
+        # Chaque envoi compte, même refusé : le formulaire dit si une adresse a déjà un compte
         register:
             policy: fixed_window
-            limit: 3
+            limit: 10
             interval: 1 hour
+            lock_factory: lock.factory
 
-        # Inscription newsletter (anti-spam)
         newsletter:
             policy: fixed_window
             limit: 5
             interval: 1 hour
+            lock_factory: lock.factory
 
-        # Formulaire de contact (anti-spam)
         contact:
             policy: fixed_window
             limit: 5
             interval: 1 hour
+            lock_factory: lock.factory

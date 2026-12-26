@@ -1,0 +1,130 @@
+@use "../abstracts" as *;
+
+// Connexion et inscription : panneau de la marque à gauche, formulaire à droite.
+.auth {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-block-size: 100dvh;
+
+    @include until(tablet) {
+        grid-template-columns: 1fr;
+    }
+
+    &__brand {
+        background: $ink;
+        block-size: 100dvh;
+        color: $paper;
+        display: grid;
+        inset-block-start: 0;
+        overflow: hidden;
+        padding: sp(16) sp(12);
+        place-items: center;
+        position: sticky;
+
+        @include until(tablet) {
+            display: none;
+        }
+
+        // Halo derrière le texte
+        &::before {
+            background: radial-gradient(circle, tint($terra, "strong"), transparent 70%);
+            block-size: sp(100);
+            content: "";
+            inline-size: sp(100);
+            inset: 30% auto auto 50%;
+            position: absolute;
+            translate: -50% -50%;
+        }
+    }
+
+    &__logo {
+        inset: sp(8) auto auto sp(10);
+        position: absolute;
+        z-index: z("content");
+    }
+
+    &__photo {
+        @include cover;
+
+        inset: 0;
+        opacity: 0.34;
+        position: absolute;
+    }
+
+    &__pitch {
+        display: grid;
+        gap: sp(10);
+        max-inline-size: 21.25rem;
+        position: relative;
+        text-align: center;
+    }
+
+    &__features {
+        display: grid;
+        gap: sp(4);
+        text-align: start;
+    }
+
+    &__feature {
+        display: flex;
+        font-size: text("sm");
+        gap: sp(3);
+    }
+
+    &__feature-icon {
+        block-size: sp(5);
+        color: $clay;
+        flex-shrink: 0;
+        inline-size: sp(5);
+    }
+
+    &__quote {
+        font-size: text("sm");
+        font-style: italic;
+    }
+
+    &__main {
+        padding: sp(24) sp(8) sp(12);
+
+        @include until(mobile) {
+            padding-block-start: sp(12);
+        }
+    }
+
+    // Champs posés sur le fond crème
+    &__form {
+        --field-surface: #{$paper};
+
+        margin-inline: auto;
+        max-inline-size: 26.25rem;
+    }
+
+    &__back {
+        color: $ink-soft;
+        display: inline-block;
+        font-size: text("sm");
+        margin-block-end: sp(10);
+        transition: color dur(4);
+
+        &:hover {
+            color: $ink;
+        }
+    }
+
+    &__error {
+        background: tint($danger, "soft");
+        border-radius: radius("md");
+        color: $danger;
+        font-size: text("sm");
+        font-weight: 600;
+        margin-block-end: sp(5);
+        padding: sp(3) sp(4);
+    }
+
+    &__terms {
+        display: flex;
+        flex-wrap: wrap;
+        gap: sp(4);
+        margin-block-end: sp(6);
+    }
+}

@@ -1,0 +1,12 @@
+{#
+  Page qui annonce un résultat : paiement, erreur. À employer avec « embed », en remplissant « actions ».
+  - icon : nom d'une icône ; tone : success ou failure
+  - title, lead
+#}
+<section class="result">
+    <div class="result__badge result__badge--{{ tone }}">{{ include('_partials/_icon.html.twig', {name: icon, class: 'result__icon'}) }}</div>
+    <h1 class="title title--page">{{ title }}</h1>
+    <p class="result__lead">{{ lead }}</p>
+    {% if block('detail') is defined %}<p>{{ block('detail') }}</p>{% endif %}
+    <div class="result__actions">{% block actions %}{% endblock %}</div>
+</section>

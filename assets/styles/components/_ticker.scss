@@ -1,0 +1,64 @@
+@use "../abstracts" as *;
+
+// Bandeau défilant de l'accueil. La liste est écrite deux fois : au bout de la première, on revient au départ sans que
+// cela se voie.
+.ticker {
+    background: $terra;
+    color: $paper;
+    overflow: hidden;
+    padding-block: sp(4);
+    position: relative;
+
+    &__track {
+        display: flex;
+        inline-size: max-content;
+
+        @include motion {
+            animation: ticker dur(600) linear infinite;
+        }
+    }
+
+    &[data-paused] &__track,
+    &__track:hover {
+        animation-play-state: paused;
+    }
+
+    &__list {
+        display: flex;
+        gap: sp(12.5);
+        padding-inline-end: sp(12.5);
+    }
+
+    &__item {
+        @include display-text("xl");
+
+        align-items: center;
+        display: inline-flex;
+        gap: sp(3.5);
+        white-space: nowrap;
+
+        &::before {
+            color: $clay;
+            content: "✦" / "";
+        }
+    }
+
+    &__pause {
+        --round-button-color: #{$paper};
+
+        background: $terra;
+        inset: 50% sp(5) auto auto;
+        position: absolute;
+        translate: 0 -50%;
+
+        @include reduced-motion {
+            display: none;
+        }
+    }
+}
+
+@keyframes ticker {
+    to {
+        transform: translateX(-50%);
+    }
+}
