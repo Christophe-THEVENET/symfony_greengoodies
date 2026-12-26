@@ -1,9 +1,12 @@
-# Protection contre les requêtes envoyées par un autre site, sans session : l'origine de la requête fait foi, avec un
-# jeton posé par les scripts du site (assets/controllers/csrf_protection_controller.js et assets/lib/http.js).
+# Protection contre les requêtes envoyées par un autre site, sans session ni cookie : l'origine de la requête fait foi. Le
+# navigateur la pose lui-même (en-têtes Sec-Fetch-Site et Origin), une page ne peut pas la falsifier.
 framework:
     form:
         csrf_protection:
             token_id: submit
+            # Pas de seconde preuve par cookie : une fois donnée par un formulaire, Symfony l'exige ensuite de toute la
+            # session, et le panier, qui ne la donne pas, était refusé
+            field_attr: []
 
     csrf_protection:
         stateless_token_ids:

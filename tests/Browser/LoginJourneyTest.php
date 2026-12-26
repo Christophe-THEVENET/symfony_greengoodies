@@ -8,8 +8,8 @@ use App\Tests\Support\BrowserTestCase;
 use DAMA\DoctrineTestBundle\PHPUnit\SkipDatabaseRollback;
 
 /**
- * Entrer dans son compte et en sortir, dans un vrai navigateur : formulaires envoyés par Turbo, preuve anti-fraude posée
- * par le script.
+ * Entrer dans son compte et en sortir, dans un vrai navigateur : formulaires envoyés par Turbo, origine de la requête posée
+ * par le navigateur.
  */
 #[SkipDatabaseRollback]
 final class LoginJourneyTest extends BrowserTestCase
@@ -40,6 +40,14 @@ final class LoginJourneyTest extends BrowserTestCase
         $this->press('Zoé');
         $this->press('Mon compte');
         $this->assertSee('Bonjour, Zoé');
+
+        // Après l'envoi d'un formulaire, le panier et la déconnexion marchent encore
+        $this->visit('/produit/savon-bio');
+        $this->press('Ajouter au panier');
+        $this->assertSee('ajouté');
+        $this->press('Zoé');
+        $this->press('Se déconnecter');
+        $this->press('Se connecter');
     }
 
     public function testAMemberLogsInAfterAMistakeThenLogsOut(): void
@@ -54,6 +62,5 @@ final class LoginJourneyTest extends BrowserTestCase
 
         $this->press('Se connecter');
         $this->assertPath('/connexion');
-        self::assertSame('', $this->browser->executeScript('return document.cookie'), 'La preuve anti-fraude est effacée après chaque envoi');
     }
 }
