@@ -8,8 +8,6 @@ use App\Account\RegistrationInput;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
-use Symfony\Component\Form\Extension\Core\Type\PasswordType;
-use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -37,14 +35,7 @@ final class RegistrationType extends AbstractType
                 'empty_data' => '',
                 'attr' => ['autocomplete' => 'email', 'placeholder' => 'auth.ph_email'],
             ])
-            ->add('plainPassword', RepeatedType::class, [
-                'type' => PasswordType::class,
-                'empty_data' => '',
-                'invalid_message' => 'Les mots de passe doivent être identiques.',
-                'options' => ['attr' => ['autocomplete' => 'new-password']],
-                'first_options' => ['label' => 'form.password', 'help' => 'auth.password_help'],
-                'second_options' => ['label' => 'form.password_confirm'],
-            ])
+            ->add('plainPassword', RepeatedPasswordType::class)
             ->add('agreeTerms', CheckboxType::class, ['label' => 'form.agree_terms']);
     }
 

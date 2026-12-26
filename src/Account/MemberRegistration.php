@@ -6,23 +6,20 @@ namespace App\Account;
 
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final readonly class MemberRegistration
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
-        private UserPasswordHasherInterface $passwordHasher,
+        private MemberPassword $password,
     ) {
     }
 
     public function register(RegistrationInput $input): User
     {
         $member = new User($input->email, $input->firstname, $input->lastname);
-        $member->setPassword($this->passwordHasher->hashPassword($member, (string) $input->plainPassword));
-
         $this->entityManager->persist($member);
-        $this->entityManager->flush();
+        $this->password->change($member, (string) $input->plainPassword);
 
         return $member;
     }

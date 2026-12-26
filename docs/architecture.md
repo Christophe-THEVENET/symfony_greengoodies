@@ -8,6 +8,7 @@ flowchart LR
     P --> CT[Contrôleur] --> S[Service<br>Cart, Order, Account…] --> R[Dépôt Doctrine] --> B[(MySQL)]
     CT --> T[Gabarit Twig<br>ou *Output en JSON]
     S --> G[PaymentGateway] --> ST[Stripe]
+    S --> M[Mailer] --> SM[Messagerie du domaine]
 ```
 
 Un contrôleur lit la requête, appelle un service et rend une réponse. Les règles sont dans les services et les entités,
@@ -57,6 +58,8 @@ crée pas de seconde commande.
 | --- | --- | --- |
 | Lire ou modifier les données d'un autre | Voters, et préfixes privés dans `access_control` | `Security/*Voter.php`, `security.yaml` |
 | Mots de passe essayés en série | Plafond par visiteur et par compte ; durée de réponse identique avec ou sans compte | `LoginRateLimiter`, `ConstantTimeLoginListener` |
+| Compte pris par « mot de passe oublié » | Lien signé, valable une heure et une fois, qui n'est enregistré nulle part ; nom du site vérifié | `PasswordResetLink`, `trusted_hosts` |
+| Adresses de membres devinées | Même réponse, et aussi rapide, avec ou sans compte : l'e-mail part après elle | `PasswordResetController` |
 | Formulaires et comptes en masse | Plafond par visiteur, champ piège sur le contact | `VisitorThrottle`, `rate_limiter.yaml` |
 | Action déclenchée depuis un autre site | Origine de chaque envoi vérifiée, sans session ni cookie | `csrf.yaml` |
 | Script injecté | Échappement de Twig, politique de contenu avec nonce | `SecurityHeadersListener` |

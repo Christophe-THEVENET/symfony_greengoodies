@@ -188,12 +188,39 @@ auth:
     tab_login: Sign in
     tab_register: Sign up
     remember: Remember me
+    forgot: Forgot your password?
     submit_login: Sign in
     submit_register: Create my account
     ph_firstname: Your first name
     ph_lastname: Your last name
     ph_email: you@example.com
     password_help: At least 12 characters. The easiest is three or four unrelated words in a row.
+
+forgotten_password:
+    title: Forgotten password
+    lead: 'Enter the e-mail address of your account: a link will let you choose a new password.'
+    submit: Send me the link
+    sent_title: Check your e-mails
+    sent_text: If an account exists with this address, a link is on its way. It is valid for one hour and works only once.
+    sent_help: Nothing received? Have a look in your spam folder.
+    back: Back to sign in
+
+new_password:
+    title: New password
+    lead: 'Account: %email%'
+    submit: Change the password
+    done: Your password has been changed. Sign in with the new one.
+    expired_title: This link no longer works
+    expired_text: It is more than an hour old, or it has already been used.
+    again: Ask for a new link
+
+email:
+    hello: 'Hello %name%,'
+    password_reset:
+        subject: Choose a new password
+        text: You asked for a new password for your GreenGoodies account. This link lets you choose it. It is valid for one hour and works only once.
+        button: Choose my password
+        ignore: 'You did not ask for anything? Ignore this e-mail: your password stays the same.'
 
 account:
     nav_apercu: Overview

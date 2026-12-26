@@ -13,7 +13,8 @@ deux langues et le contact ont été ajoutés ensuite.
 | Panier | `/panier` | Tout le monde |
 | Contact, newsletter | `/contact`, bas de l'accueil | Tout le monde |
 | Pages légales | `/mentions-legales`, `/conditions-generales-de-vente`, `/confidentialite` | Tout le monde |
-| Connexion, inscription | `/connexion`, `/inscription` | Visiteurs non connectés |
+| Connexion, inscription, mot de passe oublié | `/connexion`, `/inscription`, `/mot-de-passe-oublie` | Visiteurs non connectés |
+| Nouveau mot de passe | `/nouveau-mot-de-passe` | Qui a reçu le lien |
 | Paiement et confirmation | `/checkout`, `/checkout/confirmation` | Membres |
 | Compte : aperçu, commandes, adresses, profil | `/mon-compte/` | Membres |
 | Facture PDF | `/mon-compte/commande/{id}/facture` | Le membre qui a commandé |
@@ -36,6 +37,8 @@ deux langues et le contact ont été ajoutés ensuite.
 
 - Mot de passe : 12 caractères au moins, difficile à deviner. Aucune règle de majuscule ou de chiffre.
 - « Se souvenir de moi » : 30 jours, sur l'appareil où la case est cochée.
+- Mot de passe oublié : un lien par e-mail, valable une heure, qui sert une fois. Trois par heure au plus pour un compte. Le
+  changer ferme les sessions ouvertes ailleurs.
 - Une adresse par défaut, celle de la livraison.
 - Le membre télécharge toutes ses données (JSON) et supprime son compte lui-même : adresses, commandes et inscription à la
   newsletter partent avec lui.

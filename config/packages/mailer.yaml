@@ -1,0 +1,14 @@
+# E-mails du site : le lien « mot de passe oublié » (App\Account\PasswordReset), et rien d'autre
+framework:
+    mailer:
+        # En production, la boîte du domaine (.env.local). Sur le PC, Mailpit : il montre les e-mails sans les envoyer.
+        dsn: '%env(MAILER_DSN)%'
+        headers:
+            # La boîte qui envoie : son serveur refuse d'en annoncer une autre
+            From: 'GreenGoodies <contact@greengoodies.eu>'
+
+when@test:
+    framework:
+        mailer:
+            # Rien ne part : les tests lisent les e-mails dans l'application
+            dsn: 'null://null'

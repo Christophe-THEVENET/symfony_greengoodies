@@ -17,6 +17,7 @@ final class EveryPageTest extends BrowserTestCase
 {
     private const array VISITOR_PAGES = [
         '/', '/produit/savon-bio', '/panier', '/contact', '/connexion', '/inscription',
+        '/mot-de-passe-oublie', '/mot-de-passe-oublie?envoye=1',
         '/mentions-legales', '/conditions-generales-de-vente', '/confidentialite', '/checkout/confirmation?payment_intent=inconnu',
     ];
     private const array MEMBER_PAGES = [
@@ -30,7 +31,7 @@ final class EveryPageTest extends BrowserTestCase
     {
         $this->resizeTo($width);
 
-        self::assertSame([], $this->defectsOf(self::VISITOR_PAGES));
+        self::assertSame([], $this->defectsOf([...self::VISITOR_PAGES, $this->passwordResetLink()]));
     }
 
     #[TestWith([1280])]
