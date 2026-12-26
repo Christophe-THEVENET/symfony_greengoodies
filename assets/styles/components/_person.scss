@@ -1,0 +1,25 @@
+@use "../abstracts" as *;
+
+// Auteur d'une citation : initiales, nom et précision.
+.person {
+    align-items: center;
+    display: flex;
+    font-size: text("sm");
+    gap: sp(3);
+    line-height: 1.4;
+
+    &__initials {
+        @include circle(sp(11));
+        @include display-text("base", 700);
+
+        background: $clay;
+    }
+
+    &__name {
+        display: block;
+    }
+
+    &__detail {
+        color: $ink-soft;
+    }
+}

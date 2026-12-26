@@ -1,0 +1,7 @@
+<ul class="language" aria-label="{{ 'nav.aria_language'|trans }}">
+    {% for code, name in {fr: 'Français', en: 'English'} %}
+        <li class="language__item">
+            <a class="language__link" href="{{ path('app_locale', {_locale: code}) }}" lang="{{ code }}" hreflang="{{ code }}" aria-label="{{ code|upper }}, {{ name }}"{{ app.request.locale == code ? ' aria-current="true"' }}>{{ code|upper }}</a>
+        </li>
+    {% endfor %}
+</ul>

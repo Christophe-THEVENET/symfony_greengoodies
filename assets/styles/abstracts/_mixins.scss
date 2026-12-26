@@ -1,100 +1,87 @@
-// Mixins utilitaires — Terre Vive
-@use "./variables" as *;
+@use "functions" as *;
+@use "tokens" as *;
 
-@mixin flex-center($direction: row) {
-    display: flex;
-    flex-direction: $direction;
-    justify-content: center;
-    align-items: center;
-}
-
-@mixin btn-base {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    font-family: $fontBody;
-    font-weight: $fw-600;
-    border: none;
-    border-radius: $radius-full;
-    cursor: pointer;
-    transition: all 0.3s $ease-out;
-    text-decoration: none;
-
-    &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
+/// Jusqu'à cette largeur d'écran : small, mobile ou tablet.
+@mixin until($name) {
+    @media (width <= #{breakpoint($name)}) {
+        @content;
     }
 }
 
-@mixin btn-solid {
-    @include btn-base;
-    background: $terra;
-    color: $white;
-    box-shadow: $shadow-btn;
-
-    &:hover:not(:disabled) {
-        background: $terra-deep;
-        transform: translateY(-1px);
-        box-shadow: 0 6px 24px rgba(162, 89, 79, 0.4);
+/// Mouvement joué seulement si le visiteur l'accepte.
+@mixin motion {
+    @media (prefers-reduced-motion: no-preference) {
+        @content;
     }
 }
 
-@mixin btn-dark {
-    @include btn-base;
-    background: $ink;
-    color: $white;
-
-    &:hover:not(:disabled) {
-        background: lighten($ink, 8%);
+/// Réglage propre aux visiteurs qui limitent les animations.
+@mixin reduced-motion {
+    @media (prefers-reduced-motion: reduce) {
+        @content;
     }
 }
 
-@mixin btn-ghost {
-    @include btn-base;
-    background: transparent;
-    color: $ink;
-    border: 1.5px solid $line;
-
-    &:hover:not(:disabled) {
-        border-color: $ink;
-        background: rgba($ink, 0.04);
-    }
-}
-
-@mixin btn-block {
-    width: 100%;
-}
-
-@mixin btn-lg {
-    padding: 1rem 2.5rem;
-    font-size: $fs-h3;
-}
-
-@mixin btn-md {
-    padding: 0.75rem 1.75rem;
-    font-size: $fs-body;
-}
-
-@mixin btn-sm {
-    padding: 0.5rem 1.25rem;
-    font-size: $fs-body-sm;
-}
-
-@mixin container {
-    max-width: $container-max-width;
-    margin: 0 auto;
-    padding: 0 $container-padding;
-}
-
-@mixin sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
+/// Lu par les lecteurs d'écran, invisible à l'écran.
+@mixin visually-hidden {
+    block-size: 1px;
+    clip-path: inset(50%);
+    inline-size: 1px;
     overflow: hidden;
-    clip: rect(0, 0, 0, 0);
+    position: absolute;
     white-space: nowrap;
+}
+
+/// Contenu centré, avec une marge sur les côtés.
+@mixin container {
+    margin-inline: auto;
+    max-inline-size: 80rem;
+    padding-inline: sp(8);
+
+    @include until(small) {
+        padding-inline: sp(5);
+    }
+}
+
+/// Texte dans la police des titres.
+@mixin display-text($size, $weight: 600) {
+    font-family: $font-display;
+    font-size: text($size);
+    font-weight: $weight;
+}
+
+/// Rond de taille fixe, contenu centré.
+@mixin circle($size) {
+    block-size: $size;
+    border-radius: 50%;
+    display: grid;
+    flex-shrink: 0;
+    inline-size: $size;
+    place-items: center;
+}
+
+/// Pastille arrondie : statut, remise, « par défaut ».
+@mixin pill {
+    border-radius: radius("full");
+    font-size: text("xs");
+    font-weight: 600;
+    padding: sp(1) sp(3);
+    white-space: nowrap;
+}
+
+/// Bouton ou lien sans l'habillage du navigateur.
+@mixin bare-button {
+    background: none;
     border: 0;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+}
+
+/// Photo qui remplit son cadre.
+@mixin cover {
+    block-size: 100%;
+    inline-size: 100%;
+    object-fit: cover;
 }

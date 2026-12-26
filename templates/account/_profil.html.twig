@@ -1,0 +1,42 @@
+<div class="account__sections">
+    <section class="panel">
+        <h2 class="panel__title">{{ 'account.profile_title'|trans }}</h2>
+        {{ form_start(profileForm) }}
+            <div class="form-columns">
+                {{ form_row(profileForm.firstname) }}
+                {{ form_row(profileForm.lastname) }}
+            </div>
+            <div class="field">
+                <label class="field__label" for="profil-email">{{ 'form.email'|trans }}</label>
+                <input class="field__input" type="email" id="profil-email" value="{{ member.email }}" disabled aria-describedby="profil-email-aide">
+                <p class="field__help" id="profil-email-aide">{{ 'account.email_locked'|trans }}</p>
+            </div>
+            <button type="submit" class="button button--solid">{{ 'account.save_profile'|trans }}</button>
+        {{ form_end(profileForm) }}
+    </section>
+
+    <section class="panel">
+        <h2 class="panel__title">{{ 'account.api_title'|trans }}</h2>
+        {{ include('account/_post-button.html.twig', {
+            url: path('app_account_toggle_api'),
+            label: member.isApiAccessEnabled ? 'account.api_disable' : 'account.api_enable',
+            class: 'button button--ghost',
+        }) }}
+    </section>
+
+    <section class="panel">
+        <h2 class="panel__title">{{ 'account.data_title'|trans }}</h2>
+        <p class="panel__text">{{ 'account.data_text'|trans }}</p>
+        <a class="button button--ghost" href="{{ path('app_account_export') }}" data-turbo="false">{{ 'account.data_export'|trans }}</a>
+    </section>
+
+    <section class="panel panel--danger">
+        <h2 class="panel__title">{{ 'account.danger_title'|trans }}</h2>
+        {{ include('account/_post-button.html.twig', {
+            url: path('app_account_delete'),
+            label: 'account.delete_account',
+            confirm: 'account.delete_confirm',
+            class: 'button button--danger',
+        }) }}
+    </section>
+</div>

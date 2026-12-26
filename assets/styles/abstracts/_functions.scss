@@ -1,0 +1,46 @@
+@use "sass:map";
+@use "tokens";
+
+/// Lit un jeton, et arrête la compilation s'il n'existe pas.
+@function -token($map, $key, $name) {
+    @if not map.has-key($map, $key) {
+        @error "#{$name} inconnu : #{$key}. Disponibles : #{map.keys($map)}.";
+    }
+
+    @return map.get($map, $key);
+}
+
+/// Espacement, en crans de 4 px : sp(4) = 1rem.
+@function sp($steps) {
+    @return $steps * 0.25rem;
+}
+
+/// Durée, en crans de 50 ms : dur(6) = 300ms.
+@function dur($steps) {
+    @return $steps * 50ms;
+}
+
+/// Voile d'une couleur de la charte : le fond se voit au travers.
+@function tint($color, $strength) {
+    @return rgb($color, -token(tokens.$tints, $strength, "Voile"));
+}
+
+@function text($size) {
+    @return -token(tokens.$text-sizes, $size, "Taille de texte");
+}
+
+@function radius($size) {
+    @return -token(tokens.$radii, $size, "Rayon");
+}
+
+@function shadow($name) {
+    @return -token(tokens.$shadows, $name, "Ombre");
+}
+
+@function z($layer) {
+    @return -token(tokens.$layers, $layer, "Couche");
+}
+
+@function breakpoint($name) {
+    @return -token(tokens.$breakpoints, $name, "Écran");
+}

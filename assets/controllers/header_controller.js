@@ -1,50 +1,51 @@
-import { Controller } from "@hotwired/stimulus";
+import { Controller } from '@hotwired/stimulus';
 
+const SCROLLED_FROM = 24;
+
+/** En-tête du site : fond au défilement, menu du téléphone et menu du compte. */
 export default class extends Controller {
-    static targets = ["burger", "mobileMenu", "overlay"];
-    static classes = ["active"];
+    static targets = ['burger', 'menu', 'accountMenu', 'accountButton'];
 
     connect() {
-        this.isOpen = false;
-        this._onScroll = this._handleScroll.bind(this);
-        window.addEventListener("scroll", this._onScroll, { passive: true });
-        this._handleScroll();
+        this.onScroll = () => this.element.classList.toggle('is-scrolled', window.scrollY > SCROLLED_FROM);
+        window.addEventListener('scroll', this.onScroll, { passive: true });
+        this.onScroll();
     }
 
     disconnect() {
-        document.body.style.overflow = "";
-        window.removeEventListener("scroll", this._onScroll);
+        window.removeEventListener('scroll', this.onScroll);
+        this.closeAll();
     }
 
-    _handleScroll() {
-        this.element.classList.toggle("is-scrolled", window.scrollY > 24);
+    toggleMenu() {
+        this.setMenu(!this.menuTarget.classList.contains('is-open'));
     }
 
-    toggle() {
-        this.isOpen ? this.close() : this.open();
+    toggleAccount() {
+        this.setAccount(this.accountButtonTarget.getAttribute('aria-expanded') !== 'true');
     }
 
-    open() {
-        this.isOpen = true;
-        this.burgerTarget.classList.add(this.activeClass);
-        this.mobileMenuTarget.classList.add(this.activeClass);
-        this.overlayTarget.classList.add(this.activeClass);
-        document.body.style.overflow = "hidden";
+    closeAll() {
+        this.setMenu(false);
+        this.setAccount(false);
     }
 
-    close() {
-        this.isOpen = false;
-        this.burgerTarget.classList.remove(this.activeClass);
-        this.mobileMenuTarget.classList.remove(this.activeClass);
-        this.overlayTarget.classList.remove(this.activeClass);
-        document.body.style.overflow = "";
+    closeOutside(event) {
+        if (this.hasAccountMenuTarget && !this.accountMenuTarget.contains(event.target)) {
+            this.setAccount(false);
+        }
     }
 
-    closeOnOverlay() {
-        this.close();
+    setMenu(isOpen) {
+        this.menuTarget.classList.toggle('is-open', isOpen);
+        this.burgerTarget.setAttribute('aria-expanded', String(isOpen));
+        // La page ne défile pas derrière le menu
+        document.documentElement.classList.toggle('is-locked', isOpen);
     }
 
-    closeOnLink() {
-        this.close();
+    setAccount(isOpen) {
+        if (this.hasAccountButtonTarget) {
+            this.accountButtonTarget.setAttribute('aria-expanded', String(isOpen));
+        }
     }
 }

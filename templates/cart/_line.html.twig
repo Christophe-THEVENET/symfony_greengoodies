@@ -1,0 +1,22 @@
+{# Un produit du panier (App\Cart\CartLine) #}
+{% set product = line.product %}
+{% set name = product.name|trans({}, 'products') %}
+<li class="cart-line" data-cart-target="line" data-product-id="{{ product.id }}">
+    {{ include('_partials/_product-image.html.twig', {file: product.imageFilename, alt: '', class: 'cart-line__image'}) }}
+    <div class="cart-line__details">
+        <p class="cart-line__name"><a href="{{ path('app_product_show', {slug: product.slug}) }}">{{ name }}</a></p>
+        <p class="cart-line__description">{{ product.shortDescription|trans({}, 'products') }}</p>
+        <div class="cart-line__actions">
+            {{ include('_partials/_quantity.html.twig', {
+                id: 'quantite-' ~ product.id,
+                value: line.quantity,
+                label: 'cart.quantity_of'|trans({'%name%': name}),
+                attributes: {'data-action': 'change->cart#update', 'data-cart-url-param': path('app_cart_update', {id: product.id})},
+            }) }}
+            <button type="button" class="cart-line__remove" aria-label="{{ 'cart.remove'|trans({'%name%': name}) }}" {{ stimulus_action('cart', 'remove', null, {url: path('app_cart_remove', {id: product.id})}) }}>
+                {{ include('_partials/_icon.html.twig', {name: 'trash', class: 'cart-line__remove-icon', stroke: 1.8}) }}
+            </button>
+        </div>
+    </div>
+    <p class="cart-line__price" data-cart-line-price>{{ line.totalCents|price }}</p>
+</li>

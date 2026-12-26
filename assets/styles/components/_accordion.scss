@@ -1,0 +1,57 @@
+@use "../abstracts" as *;
+
+// Volets repliables de la fiche produit : éléments <details> natifs, sans script.
+.accordion {
+    border-block-start: 1px solid $line;
+
+    &__item {
+        border-block-end: 1px solid $line;
+        interpolate-size: allow-keywords;
+
+        // Ouverture progressive, dans les navigateurs qui savent le faire
+        &::details-content {
+            block-size: 0;
+            overflow: hidden;
+            transition: block-size dur(8) $ease-out, content-visibility dur(8) allow-discrete;
+        }
+
+        &[open]::details-content {
+            block-size: auto;
+        }
+    }
+
+    &__trigger {
+        align-items: center;
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        padding-block: sp(4);
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+    }
+
+    &__title {
+        @include display-text("base");
+    }
+
+    &__chevron {
+        block-size: sp(5);
+        color: $ink-soft;
+        inline-size: sp(5);
+        transition: rotate dur(6) $ease-out;
+    }
+
+    &__item[open] &__chevron {
+        rotate: 180deg;
+    }
+
+    &__panel {
+        color: $ink-soft;
+        display: grid;
+        font-size: text("sm");
+        gap: sp(2);
+        padding-block-end: sp(5);
+    }
+}

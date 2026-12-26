@@ -1,0 +1,11 @@
+{#
+  Déconnexion : un formulaire, pour qu'un autre site ne puisse pas déconnecter le membre par un simple lien.
+  - class : classe du bouton ; icon : classe de l'icône, facultative
+#}
+<form method="post" action="{{ path('_logout_main') }}">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+    <button type="submit" class="{{ class }}">
+        {%- if icon is defined %}{{ include('_partials/_icon.html.twig', {name: 'logout', class: icon}, with_context = false) }}{% endif -%}
+        {{ 'nav.logout'|trans }}
+    </button>
+</form>

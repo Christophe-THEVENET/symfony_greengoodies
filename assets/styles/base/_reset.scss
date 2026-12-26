@@ -1,26 +1,23 @@
-@use "../abstracts/_all" as *;
-
 *,
 *::before,
 *::after {
+    box-sizing: border-box;
     margin: 0;
     padding: 0;
-    box-sizing: border-box;
 }
 
-html {
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-    // Pas de scroll-behavior global : il rendait animé le scrollTo(0,0) de Turbo
-    // (remontée visible au clic sur une card produit). Les défilements voulus
-    // (nav, CTA) utilisent un behavior:"smooth" explicite en JS.
+[hidden] {
+    display: none !important;
+}
+
+img,
+svg {
+    display: block;
+    max-inline-size: 100%;
 }
 
 img {
-    max-width: 100%;
-    height: auto;
-    display: block;
+    block-size: auto;
 }
 
 a {
@@ -28,15 +25,16 @@ a {
     text-decoration: none;
 }
 
-button {
-    font-family: inherit;
+button,
+input,
+textarea {
+    font: inherit;
 }
 
-ul, ol {
+ul {
     list-style: none;
 }
 
-input, select, textarea {
-    font-family: inherit;
-    font-size: inherit;
+address {
+    font-style: normal;
 }

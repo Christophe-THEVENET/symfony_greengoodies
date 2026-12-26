@@ -1,0 +1,39 @@
+{# Connexion et inscription : panneau de la marque à gauche, formulaire à droite. Une page remplit « form ». #}
+{% extends 'base.html.twig' %}
+
+{% block robots %}noindex{% endblock %}
+{% block page_class %}page--split{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block body %}
+    <div class="auth">
+        <aside class="auth__brand">
+            {{ include('_partials/_logo.html.twig', {class: 'auth__logo'}) }}
+            <img class="auth__photo" src="{{ asset('img/site/register.webp') }}" alt="" width="512" height="771">
+            <div class="auth__pitch">
+                <p class="title title--small">{{ 'auth.brand_pitch'|trans }}</p>
+                <ul class="auth__features">
+                    {% for key in ['shipping', 'products', 'loyalty'] %}
+                        <li class="auth__feature">
+                            {{ include('_partials/_icon.html.twig', {name: 'check', class: 'auth__feature-icon'}) }}
+                            {{ ('auth.brand_feature_' ~ key)|trans }}
+                        </li>
+                    {% endfor %}
+                </ul>
+                <p class="auth__quote">{{ 'auth.brand_quote'|trans }}</p>
+            </div>
+        </aside>
+        <div class="auth__main">
+            <div class="auth__form">
+                <a class="auth__back" href="{{ path('app_home') }}"><span aria-hidden="true">←</span> {{ 'auth.back'|trans }}</a>
+                <nav class="tabs" aria-label="{{ 'nav.aria_auth'|trans }}">
+                    {% for route, label in {app_login: 'auth.tab_login', app_register: 'auth.tab_register'} %}
+                        <a class="tabs__link" href="{{ path(route) }}"{{ app.current_route == route ? ' aria-current="page"' }}>{{ label|trans }}</a>
+                    {% endfor %}
+                </nav>
+                {% block form %}{% endblock %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,22 @@
+{# Montants d'un panier : sous-total, livraison, remise, total. Mis à jour par le contrôleur « cart » de la page panier. #}
+<dl class="amounts">
+    <div class="amounts__row">
+        <dt>{{ 'cart.subtotal'|trans }}</dt>
+        <dd data-cart-target="subtotal">{{ cart.subtotalCents|price }}</dd>
+    </div>
+    <div class="amounts__row">
+        <dt>{{ 'cart.shipping'|trans }}</dt>
+        <dd>
+            <span data-cart-target="shipping"{{ cart.shippingCents ? '' : ' hidden' }}>{{ cart.shippingCents|price }}</span>
+            <span data-cart-target="shippingFree"{{ cart.shippingCents ? ' hidden' }}>{{ 'cart.shipping_free'|trans }}</span>
+        </dd>
+    </div>
+    <div class="amounts__row amounts__row--discount">
+        <dt>{{ 'cart.eco_discount'|trans({'%percent%': constant('App\\Cart\\Cart::ECO_DISCOUNT_PERCENT')}) }}</dt>
+        <dd data-cart-target="discount">{{ (-cart.discountCents)|price }}</dd>
+    </div>
+    <div class="amounts__row amounts__row--total">
+        <dt>{{ 'cart.total'|trans }}</dt>
+        <dd data-cart-target="total">{{ cart.totalCents|price }}</dd>
+    </div>
+</dl>

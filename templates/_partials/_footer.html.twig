@@ -1,14 +1,48 @@
+{# Un intitulé sans adresse est un rayon de la maquette que la démonstration ne propose pas : simple texte, pas un lien #}
+{% set columns = [
+    {title: 'footer.shop', items: [
+        {label: 'footer.shop_hygiene'},
+        {label: 'footer.shop_accessories'},
+        {label: 'footer.shop_drinks'},
+        {label: 'footer.shop_giftcards'},
+    ]},
+    {title: 'footer.house', items: [
+        {label: 'footer.our_story', url: path('app_home') ~ '#histoire'},
+        {label: 'footer.our_values', url: path('app_home') ~ '#valeurs'},
+        {label: 'nav.newsletter', url: path('app_home') ~ '#newsletter'},
+        {label: 'footer.contact', url: path('app_contact')},
+    ]},
+    {title: 'footer.help', items: [
+        {label: 'nav.account', url: path('app_account')},
+        {label: 'footer.terms', url: path('app_legal_terms')},
+        {label: 'footer.privacy', url: path('app_legal_privacy')},
+        {label: 'footer.legal', url: path('app_legal_notice')},
+    ]},
+] %}
 <footer class="footer">
     <div class="wrap">
         <div class="footer__top">
-            <div class="footer__brand">
-                <a href="{{ path('app_home') }}" class="logo"><span class="logo__mark">G</span>GreenGoodies</a>
-                <p>{{ 'footer.tagline'|trans }}</p>
+            <div>
+                {{ include('_partials/_logo.html.twig') }}
+                <p class="footer__tagline">{{ 'footer.tagline'|trans }}</p>
             </div>
-            <div class="footer__col"><h2>{{ 'footer.shop'|trans }}</h2><span class="footer__link">{{ 'footer.shop_hygiene'|trans }}</span><span class="footer__link">{{ 'footer.shop_accessories'|trans }}</span><span class="footer__link">{{ 'footer.shop_drinks'|trans }}</span><span class="footer__link">{{ 'footer.shop_giftcards'|trans }}</span></div>
-            <div class="footer__col"><h2>{{ 'footer.house'|trans }}</h2><a href="{{ path('app_home') }}#histoire" class="footer__link">{{ 'footer.our_story'|trans }}</a><a href="{{ path('app_home') }}#valeurs" class="footer__link">{{ 'footer.our_values'|trans }}</a><a href="{{ path('app_home') }}#newsletter" class="footer__link">{{ 'nav.newsletter'|trans }}</a><a href="{{ path('app_contact') }}" class="footer__link">{{ 'footer.contact'|trans }}</a></div>
-            <div class="footer__col"><h2>{{ 'footer.help'|trans }}</h2><span class="footer__link">{{ 'footer.shipping_returns'|trans }}</span><a href="{{ path('app_account') }}" class="footer__link">{{ 'nav.account'|trans }}</a><span class="footer__link">{{ 'footer.cgv'|trans }}</span><span class="footer__link">{{ 'footer.privacy'|trans }}</span></div>
+            {% for column in columns %}
+                <div>
+                    <h2 class="footer__title">{{ column.title|trans }}</h2>
+                    <ul>
+                        {% for item in column.items %}
+                            <li class="footer__item">
+                                {%- if item.url is defined %}<a class="footer__link" href="{{ item.url }}">{{ item.label|trans }}</a>{% else %}{{ item.label|trans }}{% endif -%}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endfor %}
         </div>
-        <div class="footer__bottom"><span>&copy; {{ 'footer.copyright'|trans({'%year%': 'now'|date('Y')}) }}</span><span>{{ 'footer.developed_by'|trans }} <a href="https://christophethevenet.fr" target="_blank" rel="noopener">Digitob</a></span><span>{{ 'footer.crafted'|trans }}</span></div>
+        <div class="footer__bottom">
+            <p>© {{ 'footer.copyright'|trans({'%year%': 'now'|date('Y')}) }}</p>
+            <p>{{ 'footer.developed_by'|trans }} <a class="footer__link" href="https://christophethevenet.fr" rel="noopener">Digitob</a></p>
+            <p>{{ 'footer.demo'|trans }}</p>
+        </div>
     </div>
 </footer>

@@ -1,0 +1,85 @@
+@use "../abstracts" as *;
+
+// Champ de formulaire (templates/form/theme.html.twig).
+// Interface : --field-surface, fond de la saisie, quand le formulaire n'est pas sur un panneau clair.
+.field {
+    display: grid;
+    gap: sp(1.5);
+    margin-block-end: sp(4);
+
+    &__label {
+        font-size: text("sm");
+        font-weight: 600;
+    }
+
+    &__input {
+        background: var(--field-surface, #{$cream});
+        border: 1px solid $line-strong;
+        border-radius: radius("md");
+        color: $ink;
+        font-size: text("md");
+        inline-size: 100%;
+        padding: sp(2.75) sp(3.5);
+        resize: vertical;
+        transition: background dur(4), border-color dur(4);
+
+        &::placeholder {
+            color: $ink-soft;
+        }
+
+        // Une fois la saisie quittée, le navigateur dit si elle convient
+        &:user-valid {
+            border-color: $olive-deep;
+        }
+
+        &:user-invalid,
+        &[aria-invalid="true"] {
+            border-color: $danger;
+        }
+
+        &:disabled {
+            background: tint($ink, "faint");
+            color: $ink-soft;
+            cursor: not-allowed;
+        }
+    }
+
+    &__help {
+        color: $ink-soft;
+        font-size: text("xs");
+    }
+
+    &__error {
+        color: $danger;
+        font-size: text("sm");
+        font-weight: 500;
+    }
+
+    // Case à cocher : libellé à droite
+    &--checkbox {
+        align-items: center;
+        column-gap: sp(2);
+        grid-template-columns: auto 1fr;
+    }
+
+    &__checkbox {
+        accent-color: $terra;
+        block-size: sp(6);
+        inline-size: sp(5);
+    }
+
+    &--checkbox &__label {
+        color: $ink-soft;
+        font-weight: 500;
+    }
+
+    &--checkbox &__error {
+        grid-column: 1 / -1;
+    }
+
+    // Champ piège à robots : hors de l'écran, car certains reconnaissent un champ caché
+    &--trap {
+        inset-inline-start: sp(-2500);
+        position: absolute;
+    }
+}

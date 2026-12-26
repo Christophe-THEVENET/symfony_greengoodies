@@ -1,0 +1,83 @@
+@use "../abstracts" as *;
+
+// Un article du panier.
+.cart-line {
+    align-items: center;
+    border-block-end: 1px solid $line;
+    display: flex;
+    gap: sp(5);
+    padding-block: sp(5);
+
+    // Sur téléphone, le prix passe à la ligne
+    @include until(mobile) {
+        column-gap: sp(4);
+        flex-wrap: wrap;
+    }
+
+    &__image {
+        background: $sand;
+        block-size: sp(24);
+        border-radius: radius("md");
+        flex-shrink: 0;
+        inline-size: sp(24);
+        object-fit: cover;
+
+        @include until(mobile) {
+            block-size: sp(18);
+            inline-size: sp(18);
+        }
+    }
+
+    &__details {
+        flex: 1;
+        min-inline-size: 0;
+    }
+
+    &__name {
+        @include display-text("base");
+    }
+
+    &__description {
+        color: $ink-soft;
+        font-size: text("xs");
+        margin-block: sp(1) sp(2);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: sp(4);
+    }
+
+    &__remove {
+        @include bare-button;
+        @include circle(sp(10));
+
+        color: $ink-soft;
+        transition: background dur(4), color dur(4);
+
+        &:hover {
+            background: tint($danger, "soft");
+            color: $danger;
+        }
+    }
+
+    &__remove-icon {
+        block-size: sp(4.5);
+        inline-size: sp(4.5);
+    }
+
+    &__price {
+        @include display-text("base");
+
+        min-inline-size: sp(20);
+        text-align: end;
+
+        @include until(mobile) {
+            inline-size: 100%;
+        }
+    }
+}

@@ -1,0 +1,47 @@
+@use "../abstracts" as *;
+
+// Navigation du compte.
+.account-nav {
+    inset-block-start: sp(30);
+    position: sticky;
+
+    @include until(tablet) {
+        position: static;
+    }
+
+    &__link {
+        @include bare-button;
+
+        align-items: center;
+        border-radius: radius("md");
+        color: $ink-soft;
+        display: flex;
+        font-size: text("sm");
+        font-weight: 500;
+        gap: sp(3);
+        inline-size: 100%;
+        padding: sp(3) sp(4);
+        transition: background dur(4), color dur(4);
+
+        &:hover {
+            background: tint($ink, "faint");
+            color: $ink;
+        }
+
+        &[aria-current] {
+            background: tint($terra, "soft");
+            color: $terra-deep;
+            font-weight: 600;
+        }
+    }
+
+    &__icon {
+        block-size: sp(5);
+        flex-shrink: 0;
+        inline-size: sp(5);
+    }
+
+    &__logout {
+        margin-block-start: sp(6);
+    }
+}

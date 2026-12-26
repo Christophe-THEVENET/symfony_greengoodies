@@ -1,0 +1,13 @@
+@use "../abstracts" as *;
+
+// Jetons lus par un script : le cadre de paiement de Stripe reprend l'apparence du site
+// (assets/controllers/payment_controller.js).
+:root {
+    --payment-accent: #{$terra};
+    --payment-danger: #{$danger};
+    --payment-field: #{$cream};
+    --payment-font: #{$font-body};
+    --payment-radius: #{radius("md")};
+    --payment-text: #{$ink};
+    --payment-text-soft: #{$ink-soft};
+}

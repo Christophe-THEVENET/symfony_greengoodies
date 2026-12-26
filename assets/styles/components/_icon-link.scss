@@ -1,0 +1,35 @@
+@use "../abstracts" as *;
+
+// Lien réduit à une icône, dans l'en-tête : connexion, panier et son nombre d'articles.
+.icon-link {
+    display: grid;
+    flex-shrink: 0;
+    padding: sp(0.5);
+    position: relative;
+    transition: color dur(4);
+
+    &:hover {
+        color: $terra-deep;
+    }
+
+    &__icon {
+        block-size: sp(5.5);
+        inline-size: sp(5.5);
+    }
+
+    &__count {
+        background: $terra;
+        block-size: sp(4.5);
+        border-radius: radius("full");
+        color: $paper;
+        display: grid;
+        font-size: text("2xs");
+        font-weight: 700;
+        inset: sp(-1.25) sp(-1.75) auto auto;
+        line-height: 1;
+        min-inline-size: sp(4.5);
+        padding-inline: sp(1.25);
+        place-items: center;
+        position: absolute;
+    }
+}

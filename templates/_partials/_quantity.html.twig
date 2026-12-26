@@ -1,0 +1,13 @@
+{#
+  Quantité d'un produit : saisie libre ou boutons − et +.
+  - value, label ; id : identifiant du champ, unique dans la page
+  - visible_label : libellé affiché, sinon réservé aux lecteurs d'écran
+  - attributes : attributs « data-* » du champ, pour le contrôleur qui l'emploie
+#}
+<div class="quantity" data-controller="quantity">
+    <label class="{{ visible_label|default(false) ? 'quantity__label' : 'sr-only' }}" for="{{ id }}">{{ label }}</label>
+    <button type="button" class="quantity__button" data-action="quantity#decrement" aria-label="{{ 'product.quantity_less'|trans }}">−</button>
+    <input type="number" class="quantity__input" id="{{ id }}" value="{{ value }}" min="1" max="{{ constant('App\\Cart\\CartLine::MAX_QUANTITY') }}" inputmode="numeric" data-quantity-target="input"
+        {%- for name, content in attributes %} {{ name }}="{{ content }}"{% endfor %}>
+    <button type="button" class="quantity__button" data-action="quantity#increment" aria-label="{{ 'product.quantity_more'|trans }}">+</button>
+</div>

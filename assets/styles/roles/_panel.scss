@@ -1,0 +1,31 @@
+@use "../abstracts" as *;
+
+// Surface claire posée sur le fond : récapitulatif, formulaire, rubrique du compte.
+.panel {
+    background: $paper;
+    border-radius: radius("xl");
+    box-shadow: shadow("card");
+    padding: sp(8);
+
+    @include until(mobile) {
+        padding: sp(6);
+    }
+
+    &__title {
+        @include display-text("xl");
+
+        line-height: 1.15;
+        margin-block-end: sp(5);
+    }
+
+    &__text {
+        color: $ink-soft;
+        font-size: text("sm");
+        margin-block-end: sp(4);
+    }
+
+    // Actions irréversibles
+    &--danger {
+        border: 1px solid $danger;
+    }
+}

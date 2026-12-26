@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{% for route in ['app_home', 'app_contact', 'app_legal_notice', 'app_legal_terms', 'app_legal_privacy'] %}
+    <url><loc>{{ url(route) }}</loc></url>
+{% endfor %}
+{% for product in products %}
+    <url><loc>{{ url('app_product_show', {slug: product.slug}) }}</loc></url>
+{% endfor %}
+</urlset>

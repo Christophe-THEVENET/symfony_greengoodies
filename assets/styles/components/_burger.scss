@@ -1,0 +1,38 @@
+@use "../abstracts" as *;
+
+// Bouton du menu, sur téléphone. Ouvert : les trois barres forment une croix.
+.burger {
+    @include bare-button;
+
+    display: none;
+    gap: sp(1.25);
+    // Les barres s'alignent sur le bord de la page, la zone à toucher reste plus grande
+    margin-inline-end: sp(-2);
+    padding: sp(2);
+
+    @include until(tablet) {
+        display: grid;
+    }
+
+    &__bar {
+        background: $ink;
+        block-size: 2px;
+        border-radius: radius("sm");
+        inline-size: sp(6);
+        transition: transform dur(6) $ease-out, opacity dur(4);
+    }
+
+    &[aria-expanded="true"] &__bar {
+        &:nth-of-type(2) {
+            transform: translateY(sp(1.75)) rotate(45deg);
+        }
+
+        &:nth-of-type(3) {
+            opacity: 0;
+        }
+
+        &:nth-of-type(4) {
+            transform: translateY(sp(-1.75)) rotate(-45deg);
+        }
+    }
+}

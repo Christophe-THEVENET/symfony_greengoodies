@@ -1,0 +1,76 @@
+@use "../abstracts" as *;
+
+// Histoire de la boutique.
+.story {
+    padding-block: sp(30);
+
+    &__grid {
+        align-items: center;
+        display: grid;
+        gap: sp(16);
+        grid-template-columns: 1.05fr 0.95fr;
+
+        @include until(tablet) {
+            gap: sp(11.5);
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__media {
+        position: relative;
+    }
+
+    &__frame {
+        aspect-ratio: 4 / 5;
+        background: $sand;
+        border-radius: radius("2xl");
+        box-shadow: shadow("frame");
+        overflow: hidden;
+    }
+
+    &__image {
+        @include cover;
+    }
+
+    &__badge {
+        @include circle(sp(32));
+        @include display-text("md");
+
+        background: $olive-deep;
+        color: $paper;
+        inset: auto sp(-5) sp(7.5) auto;
+        line-height: 1.1;
+        padding: sp(3.5);
+        position: absolute;
+        rotate: -8deg;
+        text-align: center;
+
+        @include until(tablet) {
+            inset-inline-end: sp(2.5);
+        }
+    }
+
+    &__title {
+        margin-block: sp(4) sp(6);
+    }
+
+    &__text {
+        color: $ink-soft;
+        max-inline-size: 32.5rem;
+    }
+
+    &__testimony {
+        display: grid;
+        gap: sp(6);
+        margin-block-start: sp(11);
+    }
+
+    &__quote {
+        @include display-text("2xl", 500);
+
+        background: $paper;
+        border-radius: radius("lg");
+        line-height: 1.35;
+        padding: sp(6) sp(6.5);
+    }
+}

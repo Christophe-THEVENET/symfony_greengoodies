@@ -1,0 +1,12 @@
+@use "../abstracts" as *;
+
+// Page intérieure : contenu centré, dégagé de l'en-tête fixe.
+.content {
+    @include container;
+
+    padding-block: sp(32.5) sp(20);
+
+    @include until(tablet) {
+        padding-block: sp(27.5) sp(16);
+    }
+}

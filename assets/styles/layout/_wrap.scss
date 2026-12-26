@@ -1,0 +1,12 @@
+@use "../abstracts" as *;
+
+// Largeur des sections de l'accueil, de l'en-tête et du pied de page.
+.wrap {
+    margin-inline: auto;
+    max-inline-size: 83.75rem;
+    padding-inline: sp(10);
+
+    @include until(mobile) {
+        padding-inline: sp(5.5);
+    }
+}

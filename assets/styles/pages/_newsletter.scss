@@ -1,0 +1,101 @@
+@use "../abstracts" as *;
+
+// Inscription à la newsletter.
+.newsletter {
+    padding-block: sp(30);
+
+    &__panel {
+        --eyebrow-color: #{$paper};
+
+        align-items: center;
+        background: $terra;
+        border-radius: radius("2xl");
+        color: $paper;
+        display: flex;
+        flex-direction: column;
+        gap: sp(4);
+        overflow: hidden;
+        padding: sp(20) sp(10);
+        position: relative;
+        text-align: center;
+
+        // Disque décoratif, coupé par l'angle
+        &::after {
+            @include circle(sp(85));
+
+            background: tint($paper, "soft");
+            content: "";
+            inset: sp(-30) sp(-20) auto auto;
+            pointer-events: none;
+            position: absolute;
+        }
+
+        @include until(mobile) {
+            padding-inline: sp(6);
+        }
+    }
+
+    &__text {
+        max-inline-size: 28.75rem;
+    }
+
+    &__form {
+        border: 2px solid tint($paper, "bold");
+        border-radius: radius("2xl");
+        display: flex;
+        gap: sp(2.5);
+        inline-size: min(30rem, 100%);
+        margin-block-start: sp(4);
+        padding: sp(1.75);
+        position: relative;
+
+        @include until(mobile) {
+            border-radius: radius("xl");
+            flex-direction: column;
+        }
+    }
+
+    &__input {
+        background: none;
+        border: 0;
+        border-radius: radius("xl");
+        color: inherit;
+        flex: 1;
+        font-size: text("md");
+        min-inline-size: 0;
+        padding: sp(3) sp(4.5);
+
+        &::placeholder {
+            color: $paper;
+        }
+
+        &:focus-visible {
+            outline-color: $paper;
+        }
+    }
+
+    &__submit {
+        @include bare-button;
+
+        background: $ink;
+        border-radius: radius("xl");
+        color: $paper;
+        font-weight: 700;
+        padding: sp(3) sp(6.5);
+        transition: background dur(6);
+
+        &:hover {
+            background: $terra-deep;
+        }
+
+        &:focus-visible {
+            outline-color: $paper;
+        }
+    }
+
+    &__message {
+        font-size: text("sm");
+        font-weight: 600;
+        min-block-size: 1lh;
+    }
+}

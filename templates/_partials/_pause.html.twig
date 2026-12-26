@@ -1,0 +1,8 @@
+{#
+  Arrête ou relance ce qui bouge tout seul (contrôleur « pause ») : exigé dès que le mouvement dure plus de cinq secondes
+  (WCAG 2.2.2). « class » : élément du bloc qui l'emploie, pour son placement.
+#}
+<button type="button" class="round-button {{ class|default('') }}" aria-pressed="false" aria-label="{{ 'home.pause'|trans }}" data-pause-target="button" data-action="pause#toggle">
+    {{ include('_partials/_icon.html.twig', {name: 'pause', class: 'round-button__icon round-button__icon--pause'}) }}
+    {{ include('_partials/_icon.html.twig', {name: 'play', class: 'round-button__icon round-button__icon--play'}) }}
+</button>

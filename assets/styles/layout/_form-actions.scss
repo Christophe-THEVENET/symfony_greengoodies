@@ -1,0 +1,8 @@
+@use "../abstracts" as *;
+
+// Boutons sous un formulaire.
+.form-actions {
+    align-items: center;
+    display: flex;
+    gap: sp(4);
+}

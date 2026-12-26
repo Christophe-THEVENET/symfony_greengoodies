@@ -1,0 +1,13 @@
+@use "../abstracts" as *;
+
+// Pile des messages passagers, en bas à droite : le plus récent en bas.
+.toasts {
+    align-items: flex-end;
+    display: flex;
+    flex-direction: column;
+    gap: sp(2.5);
+    inset: auto sp(6) sp(6) auto;
+    pointer-events: none;
+    position: fixed;
+    z-index: z("toasts");
+}

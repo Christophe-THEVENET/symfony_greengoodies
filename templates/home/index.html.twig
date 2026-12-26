@@ -1,159 +1,174 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ parent() }} — Terre Vive{% endblock %}
+{% block title %}{{ 'meta.home_title'|trans }}{% endblock %}
 {% block meta_description %}{{ 'meta.home'|trans }}{% endblock %}
 
-{% block body %}
+{% block structured_data %}
+    <script type="application/ld+json">
+        {{- {
+            '@context': 'https://schema.org',
+            '@type': 'Organization',
+            name: 'GreenGoodies',
+            url: url('app_home'),
+            logo: absolute_url(asset('img/favicon.png')),
+        }|json_encode(constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_HEX_TAG'))|raw -}}
+    </script>
+{% endblock %}
 
-{# ========== HERO ========== #}
-<section class="hero">
-    <div class="wrap hero__grid">
-        <div class="hero__copy">
-            <span class="eyebrow hero__eyebrow" data-reveal>{{ 'home.hero.eyebrow'|trans }}</span>
-            <h1 class="hero__title" data-reveal data-reveal-delay="60">
-                <span>{{ 'home.hero.title_1'|trans }}</span><br />
-                <span class="o">{{ 'home.hero.title_2'|trans }}</span>
-            </h1>
-            <p class="hero__lead" data-reveal data-reveal-delay="140">{{ 'home.hero.lead'|trans }}</p>
-            <div class="hero__cta" data-reveal data-reveal-delay="220">
-                <a href="{{ path('app_home') }}#produits" data-scroll="produits" class="btn btn--solid">{{ 'home.hero.cta'|trans }}</a>
-                <div class="hero__rating"><b>★★★★★</b><span>{{ 'home.hero.rating'|trans }}</span></div>
+{% block body %}
+    <section class="hero">
+        <div class="wrap hero__grid">
+            <div>
+                <p class="eyebrow hero__eyebrow" data-reveal>{{ 'home.hero.eyebrow'|trans }}</p>
+                <h1 class="title title--hero" data-reveal data-reveal-delay="60">
+                    {{ 'home.hero.title_1'|trans }} <span class="hero__accent">{{ 'home.hero.title_2'|trans }}</span>
+                </h1>
+                <p class="hero__lead" data-reveal data-reveal-delay="140">{{ 'home.hero.lead'|trans }}</p>
+                <div class="hero__actions" data-reveal data-reveal-delay="220">
+                    <a href="{{ path('app_home') }}#produits" class="button button--solid">{{ 'home.hero.cta'|trans }}</a>
+                    <p class="hero__rating"><span class="hero__stars" aria-hidden="true">★★★★★</span> {{ 'home.hero.rating'|trans }}</p>
+                </div>
+            </div>
+            <div class="hero__media" data-reveal="fade">
+                <div class="hero__frame">
+                    {{ include('_partials/_product-image.html.twig', {file: 'savon.png', alt: 'home.hero.image'|trans, class: 'hero__image', main: true}) }}
+                </div>
+                {% for chip in [{place: 'top', icon: '%', key: 'waste'}, {place: 'bottom', icon: '↻', key: 'refill'}] %}
+                    <p class="chip hero__chip hero__chip--{{ chip.place }}">
+                        <span class="chip__icon" aria-hidden="true">{{ chip.icon }}</span>
+                        <span>
+                            <strong class="chip__title">{{ ('home.hero.chip_' ~ chip.key)|trans }}</strong>
+                            <span class="chip__text">{{ ('home.hero.chip_' ~ chip.key ~ '_sub')|trans }}</span>
+                        </span>
+                    </p>
+                {% endfor %}
             </div>
         </div>
-        <div class="hero__media" data-reveal="fade">
-            <div class="hero__blob"><img src="{{ asset('img/products/savon.png') }}" alt="Savon bio" data-parallax="0.06" /></div>
-            <div class="hero__chip hero__chip--tl"><span class="ic">%</span><span class="hero__chip-txt"><b>{{ 'home.hero.chip_waste'|trans }}</b><small>{{ 'home.hero.chip_waste_sub'|trans }}</small></span></div>
-            <div class="hero__chip hero__chip--br"><span class="ic">↻</span><span class="hero__chip-txt"><b>{{ 'home.hero.chip_refill'|trans }}</b><small>{{ 'home.hero.chip_refill_sub'|trans }}</small></span></div>
-        </div>
-    </div>
-</section>
+    </section>
 
-{# ========== TICKER ========== #}
-<div class="ticker" aria-hidden="true" data-reveal="fade" data-reveal-delay="250">
-    <div class="ticker__row">
-        {% set tickerItems = ['home.ticker.carbon', 'home.ticker.zero_waste', 'home.ticker.made_in_france', 'home.ticker.no_plastic', 'home.ticker.secure_payment'] %}
-        {% for i in 1..2 %}{% for key in tickerItems %}<span class="ticker__item">{{ key|trans }}</span>{% endfor %}{% endfor %}
-    </div>
-</div>
-
-{# ========== PRODUITS ========== #}
-<section class="products" id="produits">
-    <div class="wrap">
-        <div class="sec-head" data-reveal>
-            <div><span class="eyebrow">{{ 'home.products.eyebrow'|trans }}</span><h2>{{ 'home.products.title'|trans }}</h2></div>
-            <p>{{ 'home.products.intro'|trans }}</p>
-        </div>
-        <div class="grid">
-            {% for product in products %}
-                <article class="card" data-reveal data-reveal-delay="{{ (loop.index0 % 3) * 80 }}">
-                    <a class="card__media" href="{{ path('app_product_show', { slug: product.slug }) }}">
-                        {% if productTags[product.id] is defined %}
-                            <span class="card__pill">{{ productTags[product.id] }}</span>
-                        {% endif %}
-                        <button class="card__fav" aria-label="Favori" onclick="event.preventDefault()">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#32241B" stroke-width="1.7"><path d="M12 21s-7.5-4.6-10-9.2C.4 8.5 1.7 5 5 5c2 0 3.2 1.2 4 2.3C9.8 6.2 11 5 13 5c3.3 0 4.6 3.5 3 6.8C16.5 16.4 12 21 12 21z"/></svg>
-                        </button>
-                        <img src="{{ asset('img/products/' ~ product.imageFilename) }}" alt="{{ product.name|trans }}" loading="lazy" />
-                    </a>
-                    <div class="card__body">
-                        <h3 class="card__name"><a href="{{ path('app_product_show', { slug: product.slug }) }}">{{ product.name|trans }}</a></h3>
-                        <p class="card__desc">{{ product.shortDescription|trans }}</p>
-                        <div class="card__foot">
-                            <span class="card__price">{{ product.price|number_format(2, ',', ' ') }}€</span>
-                            <button class="card__add" aria-label="Ajouter au panier" onclick="event.preventDefault()"
-                                    {{ stimulus_controller('cart', { url: path('api_cart_add', {productId: product.id}), productId: product.id }) }}
-                                    {{ stimulus_action('cart', 'addToCart', 'click') }}>
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                            </button>
-                        </div>
-                    </div>
-                </article>
+    {# Bandeau défilant : la liste est écrite deux fois pour un défilement sans fin, la copie est cachée aux lecteurs d'écran #}
+    <div class="ticker" data-controller="pause" data-reveal="fade" data-reveal-delay="250">
+        <div class="ticker__track">
+            {% for copy in [false, true] %}
+                <ul class="ticker__list"{{ copy ? ' aria-hidden="true"' }}>
+                    {% for key in ['carbon', 'zero_waste', 'made_in_france', 'no_plastic', 'secure_payment'] %}
+                        <li class="ticker__item">{{ ('home.ticker.' ~ key)|trans }}</li>
+                    {% endfor %}
+                </ul>
             {% endfor %}
         </div>
+        {{ include('_partials/_pause.html.twig', {class: 'ticker__pause'}) }}
     </div>
-</section>
 
-{# ========== HISTOIRE ========== #}
-<section class="story" id="histoire">
-    <div class="wrap story__grid">
-        <div class="story__media" data-reveal="fade">
-            <div class="story__media-frame"><img src="{{ asset('img/site/hero.png') }}" alt="Atelier GreenGoodies" data-parallax="0.05" /></div>
-            <div class="story__badge">{{ 'home.story.badge'|trans }}</div>
-        </div>
-        <div class="story__copy">
-            <span class="eyebrow" data-reveal>{{ 'home.story.eyebrow'|trans }}</span>
-            <h2 data-reveal data-reveal-delay="60">{{ 'home.story.title'|trans }}</h2>
-            <p data-reveal data-reveal-delay="120">{{ 'home.story.text'|trans }}</p>
-            <blockquote class="story__quote" data-reveal data-reveal-delay="160">{{ 'home.story.quote'|trans }}</blockquote>
-            <div class="story__sign" data-reveal data-reveal-delay="200"><div class="story__av">AC</div><div><b>Aurélie C.</b><br /><small>{{ 'home.story.founder'|trans }}</small></div></div>
-        </div>
-    </div>
-</section>
-
-{# ========== VALEURS ========== #}
-<section class="values" id="valeurs">
-    <div class="wrap">
-        {# Titre de section réservé aux lecteurs d'écran et aux moteurs : le design
-           n'en affiche pas, mais une <section> sans titre n'a pas d'ancrage. #}
-        <h2 class="sr-only">{{ 'home.values.title'|trans }}</h2>
-        <div class="values__list">
-            <article class="value" data-reveal style="--value-bg: url('{{ asset('img/site/register.png') }}')"><span class="value__num">01</span><h3>{{ 'home.values.durability_title'|trans }}</h3><p>{{ 'home.values.durability_text'|trans }}</p></article>
-            <article class="value" data-reveal data-reveal-delay="100" style="--value-bg: url('{{ asset('img/site/convictions.png') }}')"><span class="value__num">02</span><h3>{{ 'home.values.ethics_title'|trans }}</h3><p>{{ 'home.values.ethics_text'|trans }}</p></article>
-            <article class="value" data-reveal data-reveal-delay="200" style="--value-bg: url('{{ asset('img/site/valeurs.png') }}')"><span class="value__num">03</span><h3>{{ 'home.values.ecology_title'|trans }}</h3><p>{{ 'home.values.ecology_text'|trans }}</p></article>
-        </div>
-    </div>
-</section>
-
-{# ========== TÉMOIGNAGES CAROUSEL ========== #}
-<section class="testi">
-    <div class="wrap">
-        <div class="testi__head"><span class="eyebrow">{{ 'home.testi.eyebrow'|trans }}</span><h2>{{ 'home.testi.title'|trans }}</h2></div>
-        <div class="testi__carousel" data-controller="carousel" data-carousel-interval-value="4000">
-            <div class="testi__track" data-carousel-target="track">
-                <div class="testi__slide" data-carousel-target="slide">
-                    <figure class="quote"><div class="quote__stars">★★★★★</div><p>{{ 'home.testi.q1'|trans }}</p><figcaption class="quote__who"><span class="quote__av">CL</span><span><b>Camille L.</b><br /><small>Lyon</small></span></figcaption></figure>
+    <section class="products" id="produits" tabindex="-1">
+        <div class="wrap">
+            <div class="section-head" data-reveal>
+                <div class="section-head__titles">
+                    <p class="eyebrow">{{ 'home.products.eyebrow'|trans }}</p>
+                    <h2 class="title title--display">{{ 'home.products.title'|trans }}</h2>
                 </div>
-                <div class="testi__slide" data-carousel-target="slide">
-                    <figure class="quote"><div class="quote__stars">★★★★★</div><p>{{ 'home.testi.q2'|trans }}</p><figcaption class="quote__who"><span class="quote__av">MT</span><span><b>Marc T.</b><br /><small>Villeurbanne</small></span></figcaption></figure>
-                </div>
-                <div class="testi__slide" data-carousel-target="slide">
-                    <figure class="quote"><div class="quote__stars">★★★★★</div><p>{{ 'home.testi.q3'|trans }}</p><figcaption class="quote__who"><span class="quote__av">SB</span><span><b>Sofia B.</b><br /><small>Lyon</small></span></figcaption></figure>
-                </div>
-                <div class="testi__slide" data-carousel-target="slide">
-                    <figure class="quote"><div class="quote__stars">★★★★★</div><p>{{ 'home.testi.q4'|trans }}</p><figcaption class="quote__who"><span class="quote__av">AD</span><span><b>Antoine D.</b><br /><small>Caluire</small></span></figcaption></figure>
-                </div>
-                <div class="testi__slide" data-carousel-target="slide">
-                    <figure class="quote"><div class="quote__stars">★★★★☆</div><p>{{ 'home.testi.q5'|trans }}</p><figcaption class="quote__who"><span class="quote__av">LB</span><span><b>Léa B.</b><br /><small>Bron</small></span></figcaption></figure>
-                </div>
-                <div class="testi__slide" data-carousel-target="slide">
-                    <figure class="quote"><div class="quote__stars">★★★★★</div><p>{{ 'home.testi.q6'|trans }}</p><figcaption class="quote__who"><span class="quote__av">PR</span><span><b>Paul R.</b><br /><small>Villeurbanne</small></span></figcaption></figure>
-                </div>
+                <p class="section-head__intro">{{ 'home.products.intro'|trans }}</p>
             </div>
-            <div class="testi__nav">
-                <button class="testi__arrow" data-action="click->carousel#prev" aria-label="Précédent">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-                </button>
-                <button class="testi__arrow" data-action="click->carousel#next" aria-label="Suivant">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-                </button>
+            <div class="product-grid">
+                {% for product in products %}
+                    {{ include('_partials/_card-product.html.twig', {product: product, delay: loop.index0 % 3 * 80, tag: tags[product.slug] ?? null}) }}
+                {% endfor %}
             </div>
         </div>
-    </div>
-</section>
+    </section>
 
-{# ========== NEWSLETTER ========== #}
-<section class="news" id="newsletter">
-    <div class="wrap">
-        <div class="news__inner" data-reveal="fade">
-            <span class="eyebrow">{{ 'home.news.eyebrow'|trans }}</span>
-            <h2>{{ 'home.news.title'|trans }}</h2>
-            <p>{{ 'home.news.text'|trans }}</p>
-            <form class="news__form" onsubmit="return false" data-controller="newsletter" data-newsletter-url-value="{{ path('app_newsletter_subscribe') }}">
-                <input type="email" placeholder="{{ 'home.news.placeholder'|trans }}" aria-label="Email" data-newsletter-target="input" />
-                <button type="submit" data-newsletter-target="button" data-action="click->newsletter#subscribe">{{ 'home.news.cta'|trans }}</button>
-            </form>
+    <section class="story" id="histoire" tabindex="-1">
+        <div class="wrap story__grid">
+            <div class="story__media" data-reveal="fade">
+                <div class="story__frame">
+                    <img class="story__image" src="{{ asset('img/site/hero.webp') }}" alt="{{ 'home.story.image'|trans }}" width="731" height="751" loading="lazy">
+                </div>
+                <p class="story__badge">{{ 'home.story.badge'|trans }}</p>
+            </div>
+            <div>
+                <p class="eyebrow" data-reveal>{{ 'home.story.eyebrow'|trans }}</p>
+                <h2 class="title title--section story__title" data-reveal data-reveal-delay="60">{{ 'home.story.title'|trans }}</h2>
+                <p class="story__text" data-reveal data-reveal-delay="120">{{ 'home.story.text'|trans }}</p>
+                <figure class="story__testimony" data-reveal data-reveal-delay="160">
+                    <blockquote class="story__quote">{{ 'home.story.quote'|trans }}</blockquote>
+                    <figcaption>
+                        {{ include('_partials/_person.html.twig', {initials: 'AC', name: 'Aurélie C.', detail: 'home.story.founder'|trans}) }}
+                    </figcaption>
+                </figure>
+            </div>
         </div>
-    </div>
-</section>
+    </section>
 
+    <section class="values" id="valeurs" tabindex="-1">
+        <div class="wrap">
+            {# La maquette n'affiche pas de titre pour cette section : il sert aux lecteurs d'écran et aux moteurs #}
+            <h2 class="sr-only">{{ 'home.values.title'|trans }}</h2>
+            <ul class="values__list">
+                {% for value in ['durability', 'ethics', 'ecology'] %}
+                    <li class="value value--{{ value }}" data-reveal data-reveal-delay="{{ loop.index0 * 100 }}">
+                        <span class="value__number" aria-hidden="true">0{{ loop.index }}</span>
+                        <h3 class="value__title">{{ ('home.values.' ~ value ~ '_title')|trans }}</h3>
+                        <p class="value__text">{{ ('home.values.' ~ value ~ '_text')|trans }}</p>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+
+    {% set testimonials = [
+        {initials: 'CL', name: 'Camille L.', city: 'Lyon', stars: 5},
+        {initials: 'MT', name: 'Marc T.', city: 'Villeurbanne', stars: 5},
+        {initials: 'SB', name: 'Sofia B.', city: 'Lyon', stars: 5},
+        {initials: 'AD', name: 'Antoine D.', city: 'Caluire', stars: 5},
+        {initials: 'LB', name: 'Léa B.', city: 'Bron', stars: 4},
+        {initials: 'PR', name: 'Paul R.', city: 'Villeurbanne', stars: 5},
+    ] %}
+    <section class="testimonials" data-controller="pause carousel">
+        <div class="wrap">
+            <div class="testimonials__head">
+                <p class="eyebrow">{{ 'home.testi.eyebrow'|trans }}</p>
+                <h2 class="title title--section">{{ 'home.testi.title'|trans }}</h2>
+            </div>
+            <ul class="testimonials__track" data-carousel-target="track" tabindex="0" aria-label="{{ 'home.testi.title'|trans }}">
+                {% for testimonial in testimonials %}
+                    <li class="testimonials__slide">
+                        <figure class="quote">
+                            <p class="quote__stars" role="img" aria-label="{{ 'home.testi.stars'|trans({'%count%': testimonial.stars}) }}">
+                                {%- for star in 1..5 %}{{ star <= testimonial.stars ? '★' : '☆' }}{% endfor -%}
+                            </p>
+                            <blockquote class="quote__text">{{ ('home.testi.q' ~ loop.index)|trans }}</blockquote>
+                            <figcaption class="quote__author">
+                                {{ include('_partials/_person.html.twig', {initials: testimonial.initials, name: testimonial.name, detail: testimonial.city}) }}
+                            </figcaption>
+                        </figure>
+                    </li>
+                {% endfor %}
+            </ul>
+            <div class="testimonials__controls">
+                <button type="button" class="round-button" data-action="carousel#previous" aria-label="{{ 'home.testi.previous'|trans }}">
+                    {{ include('_partials/_icon.html.twig', {name: 'arrow_left', class: 'round-button__icon'}) }}
+                </button>
+                {{ include('_partials/_pause.html.twig') }}
+                <button type="button" class="round-button" data-action="carousel#next" aria-label="{{ 'home.testi.next'|trans }}">
+                    {{ include('_partials/_icon.html.twig', {name: 'arrow_right', class: 'round-button__icon'}) }}
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section class="newsletter" id="newsletter" tabindex="-1">
+        <div class="wrap">
+            <div class="newsletter__panel" data-reveal="fade" {{ stimulus_controller('newsletter', {url: path('app_newsletter_subscribe')}) }}>
+                <p class="eyebrow">{{ 'home.news.eyebrow'|trans }}</p>
+                <h2 class="title title--display">{{ 'home.news.title'|trans }}</h2>
+                <p class="newsletter__text">{{ 'home.news.text'|trans }}</p>
+                <form class="newsletter__form" data-action="newsletter#subscribe">
+                    <label class="sr-only" for="newsletter-email">{{ 'form.email'|trans }}</label>
+                    <input class="newsletter__input" type="email" id="newsletter-email" autocomplete="email" required maxlength="180" placeholder="{{ 'home.news.placeholder'|trans }}" aria-describedby="newsletter-message" data-newsletter-target="email">
+                    <button class="newsletter__submit" type="submit">{{ 'home.news.cta'|trans }}</button>
+                </form>
+                <p class="newsletter__message" id="newsletter-message" role="status" data-newsletter-target="message"></p>
+            </div>
+        </div>
+    </section>
 {% endblock %}

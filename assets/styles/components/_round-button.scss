@@ -1,0 +1,28 @@
+@use "../abstracts" as *;
+
+// Bouton rond à icône : flèches et pause du carrousel et du bandeau.
+// Interface : --round-button-color, quand le fond est coloré.
+.round-button {
+    @include bare-button;
+    @include circle(sp(10));
+
+    border: 1px solid currentcolor;
+    color: var(--round-button-color, #{$ink});
+    transition: background dur(6), color dur(6);
+
+    &:hover {
+        background: $ink;
+        color: $paper;
+    }
+
+    &__icon {
+        block-size: sp(5);
+        inline-size: sp(5);
+    }
+
+    // En pause, le bouton propose de relancer
+    &[aria-pressed="true"] &__icon--pause,
+    &[aria-pressed="false"] &__icon--play {
+        display: none;
+    }
+}

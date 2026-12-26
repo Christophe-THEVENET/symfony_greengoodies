@@ -1,0 +1,35 @@
+@use "../abstracts" as *;
+
+// Navigation principale, sur ordinateur.
+.nav {
+    @include until(tablet) {
+        display: none;
+    }
+
+    &__list {
+        display: flex;
+        gap: sp(8);
+    }
+
+    &__link {
+        font-size: text("sm");
+        font-weight: 600;
+        padding-block: sp(1);
+        position: relative;
+
+        // Trait qui se dessine sous le lien
+        &::after {
+            background: $terra;
+            block-size: 2px;
+            content: "";
+            inset: auto 100% 0 0;
+            position: absolute;
+            transition: inset dur(8);
+        }
+
+        &:hover::after,
+        &:focus-visible::after {
+            inset-inline-end: 0;
+        }
+    }
+}

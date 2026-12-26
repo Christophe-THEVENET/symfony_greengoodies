@@ -1,0 +1,38 @@
+{#
+  Un champ de formulaire du site : libellé, saisie, aide et erreurs. Symfony relie l'aide et les erreurs à la saisie
+  (aria-describedby, aria-invalid). Seul endroit où ce balisage est écrit : les pages emploient form_row().
+#}
+{%- block form_row_render -%}
+    <div class="field {{ row_attr.class|default('') }}">
+        {{- form_label(form, null, {label_attr: {class: 'field__label'}}) -}}
+        {{- form_widget(form, {attr: attr|merge({class: 'field__input'})}) -}}
+        {{- form_help(form) -}}
+        {{- form_errors(form) -}}
+    </div>
+{%- endblock form_row_render -%}
+
+{%- block checkbox_row -%}
+    <div class="field field--checkbox">
+        {{- form_widget(form, {attr: {class: 'field__checkbox'}}) -}}
+        {{- form_label(form, null, {label_attr: {class: 'field__label'}}) -}}
+        {{- form_errors(form) -}}
+    </div>
+{%- endblock checkbox_row -%}
+
+{%- block form_help -%}
+    {%- if help -%}<p class="field__help" id="{{ id }}_help">{{ help|trans(help_translation_parameters, translation_domain) }}</p>{%- endif -%}
+{%- endblock form_help -%}
+
+{%- block form_errors -%}
+    {%- for error in errors -%}
+        <p class="field__error" id="{{ id }}_error{{ loop.index }}">{{ error.message }}</p>
+    {%- endfor -%}
+{%- endblock form_errors -%}
+
+{# Mot de passe : bouton pour l'afficher (contrôleur « password ») #}
+{%- block password_widget -%}
+    <div class="password" data-controller="password">
+        {{- form_widget(form, {type: 'password', attr: attr|merge({'data-password-target': 'input'})}) -}}
+        <button type="button" class="password__toggle" aria-pressed="false" aria-controls="{{ id }}" data-password-target="toggle" data-action="password#toggle">{{ 'form.password_show'|trans }}</button>
+    </div>
+{%- endblock password_widget -%}

@@ -1,0 +1,41 @@
+<section>
+    <h2 class="title title--block account__title">{{ 'account.nav_adresses'|trans }}</h2>
+    {% if member.addresses|length %}
+        <ul class="addresses">
+            {% for address in member.addresses %}
+                <li class="address{{ address.isDefault ? ' address--default' }}">
+                    {% if address.isDefault %}<p class="address__badge">{{ 'address.default_badge'|trans }}</p>{% endif %}
+                    <address class="address__lines">{{ include('account/_address-lines.html.twig', {recipient: member.firstname ~ ' ' ~ member.lastname}) }}</address>
+                    <div class="address__actions">
+                        {% if not address.isDefault %}
+                            {{ include('account/_post-button.html.twig', {url: path('app_address_default', {id: address.id}), label: 'address.set_default'}) }}
+                        {% endif %}
+                        <a class="link-button" href="{{ path('app_address_edit', {id: address.id}) }}">{{ 'address.edit'|trans }}</a>
+                        {{ include('account/_post-button.html.twig', {url: path('app_address_delete', {id: address.id}), label: 'address.delete', confirm: 'address.delete_confirm', class: 'link-button link-button--danger'}) }}
+                    </div>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="account__empty">{{ 'address.empty'|trans }}</p>
+    {% endif %}
+</section>
+
+<section class="panel">
+    <h2 class="panel__title">{{ (editedAddress ? 'address.edit_title' : 'address.add_title')|trans }}</h2>
+    {{ form_start(addressForm) }}
+        {{ form_row(addressForm.label) }}
+        {{ form_row(addressForm.line1) }}
+        {{ form_row(addressForm.line2) }}
+        <div class="form-columns">
+            {{ form_row(addressForm.postalCode) }}
+            {{ form_row(addressForm.city) }}
+        </div>
+        {{ form_row(addressForm.country) }}
+        {{ form_row(addressForm.isDefault) }}
+        <div class="form-actions">
+            <button type="submit" class="button button--solid">{{ (editedAddress ? 'address.save' : 'address.add')|trans }}</button>
+            {% if editedAddress %}<a class="link-button" href="{{ path('app_account', {onglet: 'adresses'}) }}">{{ 'address.cancel'|trans }}</a>{% endif %}
+        </div>
+    {{ form_end(addressForm) }}
+</section>

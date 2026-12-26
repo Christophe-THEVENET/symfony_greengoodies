@@ -1,0 +1,28 @@
+@use "../abstracts" as *;
+
+// Montants d'un panier : sous-total, livraison, remise, total.
+.amounts {
+    margin-block-end: sp(4);
+
+    &__row {
+        align-items: center;
+        color: $ink-soft;
+        display: flex;
+        font-size: text("sm");
+        justify-content: space-between;
+        padding-block: sp(2.5);
+
+        &--discount {
+            color: $olive-deep;
+        }
+
+        &--total {
+            @include display-text("2xl", 700);
+
+            border-block-start: 2px solid $line;
+            color: $ink;
+            margin-block-start: sp(2);
+            padding-block-start: sp(4);
+        }
+    }
+}

@@ -1,125 +1,44 @@
-@use "../abstracts/_all" as *;
+@use "../abstracts" as *;
 
-// ============================================================
-// CONTACT
-// ============================================================
+// Page de contact : coordonnées à gauche, formulaire à droite.
 .contact {
-    @include container;
-    padding-block: 130px 5rem;
+    align-items: start;
+    display: grid;
+    gap: sp(16);
+    grid-template-columns: 0.85fr 1.15fr;
 
-    @media screen and (max-width: $breakpoint-tablette) {
-        padding-block: 110px 4rem;
-    }
-
-    &__grid {
-        display: grid;
-        grid-template-columns: 0.85fr 1.15fr;
-        gap: 4rem;
-        align-items: start;
-
-        @media screen and (max-width: $breakpoint-tablette) {
-            grid-template-columns: 1fr;
-            gap: 2.5rem;
-        }
+    @include until(tablet) {
+        gap: sp(10);
+        grid-template-columns: 1fr;
     }
 
     &__title {
-        font-family: $fontDisplay;
-        font-size: clamp(36px, 5vw, 60px);
-        font-weight: $fw-700;
-        line-height: 1;
-        letter-spacing: -0.03em;
-        margin: 0.75rem 0 1.25rem;
-        color: $ink;
+        margin-block: sp(3) sp(5);
     }
 
     &__lead {
         color: $ink-soft;
-        font-size: $fs-body;
-        line-height: 1.6;
-        max-width: 36ch;
+        max-inline-size: 36ch;
     }
 
     &__details {
-        list-style: none;
-        margin-top: 2rem;
-        display: flex;
-        flex-direction: column;
-        gap: 1.25rem;
-
-        li {
-            display: flex;
-            align-items: flex-start;
-            gap: 0.85rem;
-            font-size: $fs-body-sm;
-            color: $ink-soft;
-            line-height: 1.5;
-        }
-
-        svg {
-            width: 22px;
-            height: 22px;
-            color: $terra;
-            flex-shrink: 0;
-            margin-top: 2px;
-        }
-    }
-
-    &__form-wrap {
-        background: $paper;
-        border-radius: $radius-xl;
-        padding: 2.5rem;
-        box-shadow: $shadow-card;
-
-        @media screen and (max-width: $breakpoint-mobile) {
-            padding: 1.5rem;
-        }
-    }
-}
-
-.contact-form {
-    &__row {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 1rem;
-
-        @media screen and (max-width: $breakpoint-mobile) {
-            grid-template-columns: 1fr;
-        }
+        gap: sp(5);
+        margin-block-start: sp(8);
     }
 
-    textarea {
-        width: 100%;
-        padding: 0.7rem 0.9rem;
-        border: none;
-        border-radius: $radius-md;
-        font: inherit;
-        font-size: $fs-body-sm;
-        color: $ink;
-        background: $cream;
-        outline: none;
-        resize: vertical;
-        transition: background 0.2s;
-
-        &:focus { background: rgba($ink, 0.05); }
-
-        &.valid { background: rgba($ok, 0.1); }
-        &.invalid { background: rgba($terra, 0.1); }
+    &__detail {
+        color: $ink-soft;
+        display: flex;
+        font-size: text("sm");
+        gap: sp(3.5);
+        line-height: 1.5;
     }
 
-    .btn--block {
-        width: 100%;
-        justify-content: center;
-        margin-top: 0.5rem;
+    &__icon {
+        block-size: sp(5.5);
+        color: $terra;
+        flex-shrink: 0;
+        inline-size: sp(5.5);
     }
-}
-
-// Honeypot anti-bot : invisible et hors flux, mais pas display:none
-// (certains bots ignorent display:none ; on le sort de l'écran).
-.hp-field {
-    position: absolute !important;
-    left: -9999px !important;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
 }

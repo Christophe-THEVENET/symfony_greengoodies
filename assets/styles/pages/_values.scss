@@ -1,0 +1,20 @@
+@use "../abstracts" as *;
+
+// Engagements de la boutique.
+.values {
+    padding-block: sp(7.5) sp(30);
+
+    &__list {
+        display: grid;
+        gap: sp(5.5);
+        grid-template-columns: repeat(3, 1fr);
+
+        @include until(tablet) {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        @include until(mobile) {
+            grid-template-columns: 1fr;
+        }
+    }
+}

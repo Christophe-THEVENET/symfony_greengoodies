@@ -1,0 +1,19 @@
+{#
+  Page d'erreur. Sans en-tête ni pied de page : ils interrogent la base, qui est peut-être la cause de la panne.
+#}
+{% extends 'base.html.twig' %}
+
+{% set reason = {403: 'forbidden', 404: 'not_found', 429: 'too_many'}[status_code] ?? 'unexpected' %}
+
+{% block title %}{{ ('error.' ~ reason ~ '_title')|trans }} — GreenGoodies{% endblock %}
+{% block robots %}noindex{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block body %}
+    {% embed '_partials/_result.html.twig' with {icon: 'cross', tone: 'failure', title: ('error.' ~ reason ~ '_title')|trans, lead: ('error.' ~ reason ~ '_lead')|trans} %}
+        {% block actions %}
+            <a class="button button--solid" href="{{ path('app_home') }}">{{ 'checkout.back_home'|trans }}</a>
+        {% endblock %}
+    {% endembed %}
+{% endblock %}
