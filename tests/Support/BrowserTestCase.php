@@ -7,6 +7,7 @@ namespace App\Tests\Support;
 use App\DataFixtures\AppFixtures;
 use Doctrine\ORM\EntityManagerInterface;
 use Facebook\WebDriver\Chrome\ChromeDevToolsDriver;
+use Facebook\WebDriver\Exception\StaleElementReferenceException;
 use Facebook\WebDriver\Exception\TimeoutException;
 use Facebook\WebDriver\Remote\RemoteWebDriver;
 use Facebook\WebDriver\WebDriverBy;
@@ -95,9 +96,13 @@ abstract class BrowserTestCase extends PantherTestCase
      */
     protected function fill(string $label, string $value): void
     {
-        $input = $this->field($label);
-        $input->clear();
-        $input->sendKeys($value);
+        $this->waitUntil(function () use ($label, $value): bool {
+            $input = $this->field($label);
+            $input->clear();
+            $input->sendKeys($value);
+
+            return true;
+        }, \sprintf('Champ « %s » non rempli', $label));
     }
 
     protected function field(string $label): WebDriverElement
@@ -116,7 +121,7 @@ abstract class BrowserTestCase extends PantherTestCase
         $this->visible(\sprintf(
             "//*[self::a or self::button][translate(normalize-space(), '\u{A0}', ' ')=%1\$s or translate(@aria-label, '\u{A0}', ' ')=%1\$s]",
             self::quote(str_replace("\u{A0}", ' ', $name)),
-        ))->click();
+        ), static fn (WebDriverElement $element) => $element->click());
     }
 
     /**
@@ -155,23 +160,36 @@ abstract class BrowserTestCase extends PantherTestCase
     }
 
     /**
+     * Turbo remplace la page pendant qu'on la regarde : un élément disparu entre-temps se cherche de nouveau.
+     *
      * @param callable(): bool $isDone
      */
     protected function waitUntil(callable $isDone, string $expectation): void
     {
+        $isDoneOnThisPage = static function () use ($isDone): bool {
+            try {
+                return $isDone();
+            } catch (StaleElementReferenceException) {
+                return false;
+            }
+        };
         try {
-            $this->browser->wait(self::TIMEOUT_SECONDS, 50)->until($isDone);
+            $this->browser->wait(self::TIMEOUT_SECONDS, 50)->until($isDoneOnThisPage);
         } catch (TimeoutException) {
             self::fail(\sprintf('%s, sur %s', $expectation, $this->browser->getCurrentURL()));
         }
     }
 
-    private function visible(string $xpath): WebDriverElement
+    /**
+     * @param (callable(WebDriverElement): mixed)|null $gesture à faire sur l'élément dès qu'il est visible
+     */
+    private function visible(string $xpath, ?callable $gesture = null): WebDriverElement
     {
         $found = null;
-        $this->waitUntil(function () use ($xpath, &$found): bool {
+        $this->waitUntil(function () use ($xpath, $gesture, &$found): bool {
             foreach ($this->browser->findElements(WebDriverBy::xpath($xpath)) as $element) {
                 if ($element->isDisplayed()) {
+                    null === $gesture || $gesture($element);
                     $found = $element;
 
                     return true;
