@@ -30,8 +30,7 @@ services:
         GID: ${GID:-1000}
     image: greengoodies-php:dev
     restart: unless-stopped
-    env_file:
-      - .env.local
+    # Symfony lit lui-même .env puis .env.local. Par « env_file », Docker mêlerait leurs valeurs.
     volumes:
       - ./:/var/www/html
     depends_on:

@@ -58,7 +58,7 @@ crée pas de seconde commande.
 | Lire ou modifier les données d'un autre | Voters, et préfixes privés dans `access_control` | `Security/*Voter.php`, `security.yaml` |
 | Mots de passe essayés en série | Plafond par visiteur et par compte ; durée de réponse identique avec ou sans compte | `LoginRateLimiter`, `ConstantTimeLoginListener` |
 | Formulaires et comptes en masse | Plafond par visiteur, champ piège sur le contact | `VisitorThrottle`, `rate_limiter.yaml` |
-| Action déclenchée depuis un autre site | Preuve anti-CSRF sans session (origine de la requête et jeton) | `csrf.yaml` |
+| Action déclenchée depuis un autre site | Origine de chaque envoi vérifiée, sans session ni cookie | `csrf.yaml` |
 | Script injecté | Échappement de Twig, politique de contenu avec nonce | `SecurityHeadersListener` |
 | Montant ou quantité truqués | DTO validés, montants calculés par le serveur | `*Input`, `Cart` |
 | Erreur technique affichée | Pages d'erreur du site, JSON normalisé, `display_errors` coupé | `Http/`, `docker/php/php.ini` |
