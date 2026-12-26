@@ -8,7 +8,7 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpKernel\Event\ResponseEvent;
 
 /**
- * En-têtes de sécurité de toutes les pages. Ceux des fichiers (images, styles, scripts) sont posés par nginx.
+ * En-têtes de sécurité de toutes les pages. Ceux des fichiers (images, styles, scripts) sont posés par nginx et par Caddy.
  *
  * La page n'exécute que les scripts du site ; seule la page de paiement charge aussi ceux de Stripe.
  */
