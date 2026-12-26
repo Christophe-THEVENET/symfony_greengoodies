@@ -13,6 +13,7 @@
 /assets/vendor/
 /public/assets/
 /public/bundles/
+/public/.maintenance
 /var/
 
 # Outils de contrôle

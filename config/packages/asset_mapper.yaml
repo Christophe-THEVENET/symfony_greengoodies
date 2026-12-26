@@ -2,9 +2,12 @@ framework:
     asset_mapper:
         paths:
             - assets/
-        # Morceaux de styles : seule app.scss est servie, une fois compilée
         excluded_patterns:
+            # Morceaux de styles et leur mode d'emploi : seule app.scss est servie, une fois compilée
             - '*/assets/styles/**/_*.scss'
+            - '*/assets/styles/README.md'
+            # Pages de démonstration de NelmioApiDoc : le site ne publie que la description JSON de l'API
+            - '*/api-doc-bundle/public/**'
         missing_import_mode: strict
         # Tous les navigateurs actuels lisent un importmap : pas de script de rattrapage chargé depuis un autre site
         importmap_polyfill: false
