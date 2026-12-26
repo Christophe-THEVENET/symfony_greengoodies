@@ -1,168 +1,121 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ parent() }} — {{ product.name|trans }}{% endblock %}
-{# Description unique par produit : c'est ce que Google reprend dans le snippet. #}
-{% block meta_description %}{{ product.shortDescription|trans }}{% endblock %}
+{% set name = product.name|trans({}, 'products') %}
+{% set summary = product.shortDescription|trans({}, 'products') %}
+{% set description = product.longDescription|trans({}, 'products') %}
+{% set photo = absolute_url(asset('img/products/' ~ product.imageFilename|replace({'.png': '.webp'}))) %}
+
+{% block title %}{{ name }} — GreenGoodies{% endblock %}
+{% block meta_description %}{{ 'meta.product'|trans({'%name%': name, '%summary%': summary|trim}) }}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_image %}{{ photo }}{% endblock %}
+
+{% block structured_data %}
+    <script type="application/ld+json">
+        {{- {
+            '@context': 'https://schema.org',
+            '@type': 'Product',
+            name: name,
+            description: description,
+            image: photo,
+            offers: {
+                '@type': 'Offer',
+                url: url('app_product_show', {slug: product.slug}),
+                price: product.priceCents / 100,
+                priceCurrency: 'EUR',
+                availability: 'https://schema.org/InStock',
+            },
+        }|json_encode(constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_HEX_TAG'))|raw -}}
+    </script>
+{% endblock %}
 
 {% block body %}
-
-<section class="product-detail" data-controller="accordion">
-    {# ========== PHOTO ========== #}
-    <div class="product-media">
-        <img src="{{ asset('img/products/' ~ product.imageFilename) }}" alt="{{ product.name|trans }}" />
-    </div>
-
-    {# ========== INFOS ========== #}
-    <div class="product-info">
-        <a href="{{ path('app_home') }}#produits" class="product-info__back">← {{ 'product.back'|trans }}</a>
-
-        <span class="product-info__category">{{ 'product.category'|trans }}</span>
-
-        <h1 class="product-info__title">{{ product.name|trans }}</h1>
-
-        {# Note #}
-        <div class="product-info__rating">
-            <span class="product-info__rating-stars">★★★★★</span>
-            <span>4.8</span>
-            <a href="#reviews" onclick="event.preventDefault()">{{ 'product.reviews'|trans }}</a>
+    <article class="content product">
+        <div class="product__media">
+            {{ include('_partials/_product-image.html.twig', {file: product.imageFilename, alt: name, class: 'product__image', main: true}) }}
         </div>
 
-        {# Prix #}
-        <div class="product-info__price">
-            <span class="product-info__price-current">{{ product.price|number_format(2, ',', ' ') }}€</span>
-            {% set oldPrice = product.price * 1.19 %}
-            <span class="product-info__price-old">{{ oldPrice|number_format(2, ',', ' ') }}€</span>
-            <span class="product-info__price-badge">-16%</span>
-        </div>
+        <div>
+            <a class="product__back" href="{{ path('app_home') }}#produits"><span aria-hidden="true">←</span> {{ 'product.back'|trans }}</a>
+            <p class="product__category">{{ 'product.category'|trans }}</p>
+            <h1 class="title title--small product__title">{{ name }}</h1>
+            <p class="product__rating"><span class="product__stars" aria-hidden="true">★★★★★</span> {{ 'product.rating'|trans }}</p>
+            {# Promotion de la maquette : la boutique de démonstration n'a pas de prix de référence #}
+            <p class="product__prices">
+                <span class="product__price" data-price>{{ product.priceCents|price }}</span>
+                <span class="sr-only">{{ 'product.instead_of'|trans }}</span>
+                <del class="product__old-price">{{ (product.priceCents * 1.19)|round|price }}</del>
+                <span class="product__discount">−16 %</span>
+            </p>
 
-        {# Quantité + CTA — conteneur Stimulus #}
-        <div {{ stimulus_controller('cart', {
-                url: path('api_cart_add', {productId: product.id}),
-                productId: product.id
-            }) }}>
-            <div class="qty-selector">
-                <span class="qty-selector__label">{{ 'product.qty_label'|trans }}</span>
-                <button class="qty-btn" data-action="click->cart#decrement" aria-label="Moins">−</button>
-                <input type="number" class="qty-selector__input" value="1" min="1" max="20"
-                       {{ stimulus_target('cart', 'quantity') }} />
-                <button class="qty-btn" data-action="click->cart#increment" aria-label="Plus">+</button>
-            </div>
-
-            <div class="product-cta">
-                <button type="button" class="btn btn--solid"
-                        {{ stimulus_action('cart', 'addToCart', 'click') }}>
-                    {{ 'product.add_to_cart'|trans }}
+            <div {{ stimulus_controller('add-to-cart', {url: path('app_cart_add', {id: product.id})}) }}>
+                {{ include('_partials/_quantity.html.twig', {
+                    id: 'quantite',
+                    value: 1,
+                    label: 'product.qty_label'|trans,
+                    visible_label: true,
+                    attributes: {'data-add-to-cart-target': 'quantity'},
+                }) }}
+                <button type="button" class="button button--solid button--large button--block product__add" {{ stimulus_action('add-to-cart', 'add') }}>
+                    {{- 'product.add_to_cart'|trans -}}
                 </button>
             </div>
-        </div>
 
-        {# Garanties #}
-        <div class="guarantees">
-            <div class="guarantees__item">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-                <span>{{ 'product.guarantee_free_shipping'|trans }}</span>
-            </div>
-            <div class="guarantees__item">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-                <span>{{ 'product.guarantee_returns'|trans }}</span>
-            </div>
-            <div class="guarantees__item">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-                <span>{{ 'product.guarantee_secure'|trans }}</span>
-            </div>
-            <div class="guarantees__item">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-                <span>{{ 'product.guarantee_packaging'|trans }}</span>
-            </div>
-        </div>
+            <ul class="guarantees">
+                {% for key in ['free_shipping', 'returns', 'secure', 'packaging'] %}
+                    <li class="guarantees__item">
+                        {{ include('_partials/_icon.html.twig', {name: 'check', class: 'guarantees__icon'}) }}
+                        {{ ('product.guarantee_' ~ key)|trans }}
+                    </li>
+                {% endfor %}
+            </ul>
 
-        {# Accordéon #}
-        <div class="accordion">
-            <div class="accordion__item">
-                <h2 class="accordion__heading">
-                    <button class="accordion__trigger" data-action="click->accordion#toggle" aria-expanded="true">
-                        {{ 'product.acc_description'|trans }}
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                    </button>
-                </h2>
-                <div class="accordion__panel is-open">
-                    <div class="accordion__panel-inner">
-                        {{ product.longDescription|trans|nl2br }}
-                    </div>
-                </div>
-            </div>
-            <div class="accordion__item">
-                <h2 class="accordion__heading">
-                    <button class="accordion__trigger" data-action="click->accordion#toggle" aria-expanded="false">
-                        {{ 'product.acc_composition'|trans }}
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                    </button>
-                </h2>
-                <div class="accordion__panel">
-                    <div class="accordion__panel-inner">
-                        <p>{{ product.shortDescription|trans }}</p>
-                        <p style="margin-top:0.5rem;">{{ 'product.acc_composition_extra'|trans }}</p>
-                    </div>
-                </div>
-            </div>
-            <div class="accordion__item">
-                <h2 class="accordion__heading">
-                    <button class="accordion__trigger" data-action="click->accordion#toggle" aria-expanded="false">
-                        {{ 'product.acc_shipping'|trans }}
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                    </button>
-                </h2>
-                <div class="accordion__panel">
-                    <div class="accordion__panel-inner">
-                        <p>{{ 'product.acc_shipping_text'|trans }}</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-
-{# ========== TRUST STRIP ========== #}
-<div class="trust">
-    <div class="trust__item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="15" height="13"/><polygon points="23 7 16 12 23 17 23 7"/><circle cx="8" cy="19" r="2"/><circle cx="16" cy="19" r="2"/></svg>
-        <div class="trust__item-title">{{ 'product.trust_delivery_title'|trans }}</div>
-        <p class="trust__item-text">{{ 'product.trust_delivery_text'|trans }}</p>
-    </div>
-    <div class="trust__item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-        <div class="trust__item-title">{{ 'product.trust_secure_title'|trans }}</div>
-        <p class="trust__item-text">{{ 'product.trust_secure_text'|trans }}</p>
-    </div>
-    <div class="trust__item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
-        <div class="trust__item-title">{{ 'product.trust_satisfied_title'|trans }}</div>
-        <p class="trust__item-text">{{ 'product.trust_satisfied_text'|trans }}</p>
-    </div>
-    <div class="trust__item">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 22c1.25-1.25 2.5-2.5 4-4 1-1 2-2 3-3"/><path d="M12 2C6.5 2 2 6.5 2 12"/><path d="M22 12c0-5.5-4.5-10-10-10"/></svg>
-        <div class="trust__item-title">{{ 'product.trust_zerowaste_title'|trans }}</div>
-        <p class="trust__item-text">{{ 'product.trust_zerowaste_text'|trans }}</p>
-    </div>
-</div>
-
-{# ========== PRODUITS LIÉS ========== #}
-{% if relatedProducts|length > 0 %}
-    <section class="related">
-        <div class="wrap">
-            <div class="sec-head">
-                <div>
-                    <span class="eyebrow">{{ 'product.related_eyebrow'|trans }}</span>
-                    <h2>{{ 'product.related_title'|trans }}</h2>
-                </div>
-            </div>
-            <div class="grid">
-                {% for related in relatedProducts %}
-                    {% include './_partials/_card-product.html.twig' with { product: related } %}
+            {# Un seul volet ouvert à la fois : même « name » #}
+            <div class="accordion">
+                {% for section in [
+                    {title: 'product.acc_description', texts: [description]},
+                    {title: 'product.acc_composition', texts: [summary, 'product.acc_composition_extra'|trans]},
+                    {title: 'product.acc_shipping', texts: ['product.acc_shipping_text'|trans]},
+                ] %}
+                    <details class="accordion__item" name="fiche"{{ loop.first ? ' open' }}>
+                        <summary class="accordion__trigger">
+                            <h2 class="accordion__title">{{ section.title|trans }}</h2>
+                            {{ include('_partials/_icon.html.twig', {name: 'chevron', class: 'accordion__chevron'}) }}
+                        </summary>
+                        <div class="accordion__panel">
+                            {% for text in section.texts %}<p>{{ text|nl2br }}</p>{% endfor %}
+                        </div>
+                    </details>
                 {% endfor %}
             </div>
         </div>
-    </section>
-{% endif %}
+    </article>
 
+    <ul class="trust">
+        {% for key, icon in {delivery: 'truck', secure: 'shield', satisfied: 'check', zerowaste: 'leaf'} %}
+            <li>
+                {{ include('_partials/_icon.html.twig', {name: icon, class: 'trust__icon', stroke: 1.5}) }}
+                <p class="trust__title">{{ ('product.trust_' ~ key ~ '_title')|trans }}</p>
+                <p class="trust__text">{{ ('product.trust_' ~ key ~ '_text')|trans }}</p>
+            </li>
+        {% endfor %}
+    </ul>
+
+    {% if relatedProducts %}
+        <section class="related">
+            <div class="wrap">
+                <div class="section-head section-head--close">
+                    <div class="section-head__titles">
+                        <p class="eyebrow">{{ 'product.related_eyebrow'|trans }}</p>
+                        <h2 class="title title--display">{{ 'product.related_title'|trans }}</h2>
+                    </div>
+                </div>
+                <div class="product-grid">
+                    {% for related in relatedProducts %}
+                        {{ include('_partials/_card-product.html.twig', {product: related, delay: 0}) }}
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    {% endif %}
 {% endblock %}

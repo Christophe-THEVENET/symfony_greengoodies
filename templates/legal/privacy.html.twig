@@ -1,0 +1,61 @@
+{# Texte fixe, en français : langue du droit applicable. À tenir à jour avec le code (durées, données, prestataires). #}
+{% extends 'legal/_layout.html.twig' %}
+
+{% block heading %}Confidentialité{% endblock %}
+{% block meta_description %}Les données que GreenGoodies enregistre, leur utilité, leur durée de conservation et vos droits.{% endblock %}
+
+{% block text %}
+    <div lang="fr">
+        <p>GreenGoodies est un site de démonstration. Il n’enregistre que ce dont il a besoin pour fonctionner. Il ne mesure pas son audience, n’affiche pas de publicité et ne transmet vos données à personne d’autre que les prestataires cités ici.</p>
+
+        <h2>Ce qui est enregistré</h2>
+        <table>
+            <thead>
+                <tr><th scope="col">Données</th><th scope="col">Utilité</th><th scope="col">Durée</th></tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Compte : nom, prénom, e-mail, mot de passe (illisible, même pour nous)</td>
+                    <td>Vous connecter</td>
+                    <td>Jusqu’à la suppression du compte</td>
+                </tr>
+                <tr>
+                    <td>Adresses, panier et commandes</td>
+                    <td>Montrer le parcours d’achat</td>
+                    <td>Jusqu’à la suppression du compte</td>
+                </tr>
+                <tr>
+                    <td>Messages du formulaire de contact</td>
+                    <td>Vous répondre</td>
+                    <td>Un an, puis effacement automatique</td>
+                </tr>
+                <tr>
+                    <td>E-mail d’inscription à la lettre d’information</td>
+                    <td>Montrer cette fonction : aucune lettre n’est envoyée</td>
+                    <td>Jusqu’à la suppression du compte, ou sur demande</td>
+                </tr>
+                <tr>
+                    <td>Adresse IP</td>
+                    <td>Limiter les tentatives de connexion et l’envoi de formulaires</td>
+                    <td>Une heure au plus, sans lien avec votre compte</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h2>Paiement</h2>
+        <p>La carte est saisie dans un cadre fourni par <a href="https://stripe.com/fr/privacy" rel="noopener">Stripe</a>, en mode test. Le site ne la voit jamais et ne reçoit que le résultat du paiement.</p>
+
+        <h2>Cookies</h2>
+        <p>Le site n’emploie que des cookies indispensables, qui ne demandent pas d’accord :</p>
+        <ul>
+            <li>votre session (panier, connexion), effacée à la fermeture du navigateur ;</li>
+            <li>« Se souvenir de moi », trente jours, si vous cochez la case ;</li>
+            <li>la langue choisie, un an ;</li>
+            <li>un jeton qui protège les formulaires, le temps de leur envoi.</li>
+        </ul>
+        <p>La page de paiement charge Stripe, qui dépose ses propres cookies contre la fraude.</p>
+
+        <h2>Vos droits</h2>
+        <p>Dans « Mon compte », onglet « Profil et sécurité », vous pouvez corriger vos informations, télécharger toutes vos données ou supprimer votre compte. Pour toute autre demande, écrivez à l’éditeur (<a href="{{ path('app_legal_notice') }}">mentions légales</a>). Vous pouvez aussi saisir la <a href="https://www.cnil.fr" rel="noopener">CNIL</a>.</p>
+    </div>
+{% endblock %}

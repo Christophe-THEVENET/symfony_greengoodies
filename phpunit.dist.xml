@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<!-- https://phpunit.readthedocs.io/en/latest/configuration.html -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
          colors="true"
@@ -15,11 +13,22 @@
         <ini name="error_reporting" value="-1" />
         <server name="APP_ENV" value="test" force="true" />
         <server name="SHELL_VERBOSITY" value="-1" />
+        <server name="KERNEL_CLASS" value="App\Kernel" />
+        <!-- Tests navigateur : le serveur lancé pour Chrome tourne lui aussi en environnement de test -->
+        <server name="PANTHER_APP_ENV" value="test" force="true" />
+        <server name="PANTHER_WEB_SERVER_ROUTER" value="../tests/panther-router.php" force="true" />
+        <server name="PANTHER_ERROR_SCREENSHOT_DIR" value="./var/error-screenshots" force="true" />
     </php>
 
     <testsuites>
-        <testsuite name="Project Test Suite">
-            <directory>tests</directory>
+        <testsuite name="unitaires">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="fonctionnels">
+            <directory>tests/Functional</directory>
+        </testsuite>
+        <testsuite name="navigateur">
+            <directory>tests/Browser</directory>
         </testsuite>
     </testsuites>
 
@@ -40,5 +49,7 @@
     </source>
 
     <extensions>
+        <bootstrap class="Symfony\Component\Panther\ServerExtension" />
+        <bootstrap class="DAMA\DoctrineTestBundle\PHPUnit\PHPUnitExtension" />
     </extensions>
 </phpunit>

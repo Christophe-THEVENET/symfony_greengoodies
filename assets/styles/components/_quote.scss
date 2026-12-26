@@ -1,0 +1,29 @@
+@use "../abstracts" as *;
+
+// Avis d'un client.
+.quote {
+    background: $paper;
+    block-size: 100%;
+    border-radius: radius("xl");
+    box-shadow: shadow("card");
+    display: flex;
+    flex-direction: column;
+    gap: sp(4.5);
+    padding: sp(8) sp(7.5);
+
+    &__stars {
+        color: $terra;
+        font-size: text("md");
+        letter-spacing: 0.2em;
+    }
+
+    &__text {
+        font-size: text("lg");
+        font-weight: 500;
+        line-height: 1.5;
+    }
+
+    &__author {
+        margin-block-start: auto;
+    }
+}

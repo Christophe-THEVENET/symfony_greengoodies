@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Repository;
 
 use App\Entity\NewsletterSubscription;
@@ -16,8 +18,8 @@ class NewsletterSubscriptionRepository extends ServiceEntityRepository
         parent::__construct($registry, NewsletterSubscription::class);
     }
 
-    public function existsByEmail(string $email): bool
+    public function isSubscribed(string $email): bool
     {
-        return null !== $this->findOneBy(['email' => strtolower(trim($email))]);
+        return null !== $this->findOneBy(['email' => $email]);
     }
 }

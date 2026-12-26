@@ -1,0 +1,7 @@
+{# Adresse sur plusieurs lignes, telle qu'on l'écrit sur un colis. « recipient » : destinataire, facultatif. #}
+<strong>{{ address.label }}</strong><br>
+{% if recipient is defined %}{{ recipient }}<br>{% endif %}
+{{ address.line1 }}<br>
+{% if address.line2 %}{{ address.line2 }}<br>{% endif %}
+{{ address.postalCode }} {{ address.city }}<br>
+{{ address.country }}

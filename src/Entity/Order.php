@@ -1,15 +1,21 @@
 <?php
-// src/Entity/Order.php
+
+declare(strict_types=1);
 
 namespace App\Entity;
 
+use App\Cart\Cart;
+use App\Money\Cents;
 use App\Repository\OrderRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-use Symfony\Component\Validator\Constraints as Assert;
 
+/**
+ * Commande d'un membre. D'abord un brouillon, qui suit son panier ; au paiement, elle reçoit son numéro, son montant et
+ * son adresse de livraison, puis ne change plus.
+ */
 #[ORM\Entity(repositoryClass: OrderRepository::class)]
 #[ORM\Table(name: '`order`')]
 class Order
@@ -20,50 +26,26 @@ class Order
     private ?int $id = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
-    #[Assert\NotNull(message: 'Le montant total est obligatoire.')]
-    #[Assert\PositiveOrZero(message: 'Le montant total doit être positif ou nul.')]
-    #[Assert\Range(
-        min: 0,
-        max: 999999.99,
-        notInRangeMessage: 'Le montant total doit être entre {{ min }}€ et {{ max }}€.'
-    )]
-    private ?string $totalAmount = null;
+    private string $totalAmount = '0.00';
 
+    // Faux : brouillon ; vrai : commande payée
     #[ORM\Column]
-    private ?bool $isValid = false;
+    private bool $isValid = false;
 
     #[ORM\Column(length: 50, nullable: true)]
-    #[Assert\Length(
-        max: 50,
-        maxMessage: 'Le numéro de commande ne peut pas dépasser {{ limit }} caractères.'
-    )]
-    #[Assert\Regex(
-        pattern: '/^[A-Z0-9\-_]+$/',
-        message: 'Le numéro de commande ne peut contenir que des lettres majuscules, des chiffres, des tirets et des underscores.'
-    )]
     private ?string $orderNumber = null;
 
-    #[ORM\Column]
-    private ?\DateTimeImmutable $createdAt = null;
+    /** @var Collection<int, OrderItem> */
+    #[ORM\OneToMany(targetEntity: OrderItem::class, mappedBy: 'order', cascade: ['persist', 'remove'], orphanRemoval: true)]
+    private Collection $items;
 
-    #[ORM\ManyToOne(targetEntity: User::class, inversedBy: 'orders')]
-    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-    private ?User $user = null;
-
-    /**
-     * @var Collection<int, OrderItem>
-     */
-    #[ORM\OneToMany(targetEntity: OrderItem::class, mappedBy: 'orderRef', cascade: ['persist', 'remove'], orphanRemoval: true)]
-    private Collection $orderItems;
-
-    // --- Paiement Stripe ---
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $stripePaymentIntentId = null;
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $paidAt = null;
 
-    // --- Snapshot de l'adresse de livraison (figée au moment du paiement) ---
+    // Adresse de livraison recopiée au paiement : la modifier ensuite dans le compte ne change pas la facture
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $shippingLabel = null;
 
@@ -82,12 +64,57 @@ class Order
     #[ORM\Column(length: 100, nullable: true)]
     private ?string $shippingCountry = null;
 
+    public function __construct(
+        #[ORM\ManyToOne(inversedBy: 'orders')]
+        #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+        private User $user,
+        #[ORM\Column]
+        private \DateTimeImmutable $createdAt,
+    ) {
+        $this->items = new ArrayCollection();
+    }
 
-    public function __construct()
+    /**
+     * Le brouillon prend le contenu du panier. Un paiement préparé pour l'ancien contenu ne vaut plus.
+     */
+    public function fillFrom(Cart $cart): void
     {
-        $this->createdAt = new \DateTimeImmutable();
-        $this->isValid = false;
-        $this->orderItems = new ArrayCollection();
+        $this->assertDraft();
+
+        $this->items->clear();
+        foreach ($cart->lines() as $line) {
+            $this->items->add(new OrderItem($this, $line));
+        }
+        $this->totalAmount = Cents::toEuros($cart->subtotalCents());
+        $this->stripePaymentIntentId = null;
+    }
+
+    public function expectPayment(string $paymentId): void
+    {
+        $this->assertDraft();
+
+        $this->stripePaymentIntentId = $paymentId;
+    }
+
+    public function expects(string $paymentId): bool
+    {
+        return $paymentId === $this->stripePaymentIntentId;
+    }
+
+    public function confirm(string $number, int $paidCents, ?Address $shippingAddress, \DateTimeImmutable $now): void
+    {
+        $this->assertDraft();
+
+        $this->isValid = true;
+        $this->orderNumber = $number;
+        $this->totalAmount = Cents::toEuros($paidCents);
+        $this->paidAt = $now;
+        $this->shippingLabel = $shippingAddress?->getLabel();
+        $this->shippingLine1 = $shippingAddress?->getLine1();
+        $this->shippingLine2 = $shippingAddress?->getLine2();
+        $this->shippingPostalCode = $shippingAddress?->getPostalCode();
+        $this->shippingCity = $shippingAddress?->getCity();
+        $this->shippingCountry = $shippingAddress?->getCountry();
     }
 
     public function getId(): ?int
@@ -95,31 +122,14 @@ class Order
         return $this->id;
     }
 
-    public function getTotalAmount(): ?float
+    public function getUser(): User
     {
-        return $this->totalAmount ? (float) $this->totalAmount : null;
+        return $this->user;
     }
 
-    public function setTotalAmount(string|float $totalAmount): static
-    {
-        $this->totalAmount = (string) $totalAmount;
-        return $this;
-    }
-
-    public function isValid(): ?bool
-    {
-        return $this->isValid; 
-    }
-
-    public function getIsValid(): ?bool
+    public function isPaid(): bool
     {
         return $this->isValid;
-    }
-
-    public function setIsValid(bool $isValid): static
-    {
-        $this->isValid = $isValid;
-        return $this;
     }
 
     public function getOrderNumber(): ?string
@@ -127,105 +137,43 @@ class Order
         return $this->orderNumber;
     }
 
-    public function setOrderNumber(?string $orderNumber): static
+    /**
+     * @return Collection<int, OrderItem>
+     */
+    public function getItems(): Collection
     {
-        $this->orderNumber = $orderNumber;
-        return $this;
+        return $this->items;
     }
 
-    public function getCreatedAt(): ?\DateTimeImmutable
+    public function getSubtotalCents(): int
+    {
+        return array_sum($this->items->map(static fn (OrderItem $item): int => $item->getTotalPriceCents())->toArray());
+    }
+
+    /**
+     * Montant payé, port et remise compris.
+     */
+    public function getTotalCents(): int
+    {
+        return Cents::fromEuros($this->totalAmount);
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    public function setCreatedAt(\DateTimeImmutable $createdAt): static
-    {
-        $this->createdAt = $createdAt;
-        return $this;
-    }
-
-    public function getUser(): ?User
-    {
-        return $this->user;
-    }
-
-    public function setUser(?User $user): static
-    {
-        $this->user = $user;
-
-        return $this;
-    }
-
     /**
-     * @return Collection<int, OrderItem>
+     * Les premières commandes, d'avant le paiement en ligne, n'ont que leur date de création.
      */
-    public function getOrderItems(): Collection
-    {
-        return $this->orderItems;
-    }
-
-    public function addOrderItem(OrderItem $orderItem): static
-    {
-        if (!$this->orderItems->contains($orderItem)) {
-            $this->orderItems->add($orderItem);
-            $orderItem->setOrder($this);
-        }
-
-        return $this;
-    }
-
-    public function removeOrderItem(OrderItem $orderItem): static
-    {
-        if ($this->orderItems->removeElement($orderItem)) {
-            // set the owning side to null (unless already changed)
-            if ($orderItem->getOrder() === $this) {
-                $orderItem->setOrder(null);
-            }
-        }
-
-        return $this;
-    }
-
-    // --- Paiement Stripe ---
-
-    public function getStripePaymentIntentId(): ?string
-    {
-        return $this->stripePaymentIntentId;
-    }
-
-    public function setStripePaymentIntentId(?string $stripePaymentIntentId): static
-    {
-        $this->stripePaymentIntentId = $stripePaymentIntentId;
-        return $this;
-    }
-
     public function getPaidAt(): ?\DateTimeImmutable
     {
-        return $this->paidAt;
+        return $this->paidAt ?? ($this->isValid ? $this->createdAt : null);
     }
-
-    public function setPaidAt(?\DateTimeImmutable $paidAt): static
-    {
-        $this->paidAt = $paidAt;
-        return $this;
-    }
-
-    public function isPaid(): bool
-    {
-        return $this->paidAt !== null;
-    }
-
-    // --- Adresse de livraison (snapshot) ---
 
     public function getShippingLabel(): ?string
     {
         return $this->shippingLabel;
-    }
-
-    public function setShippingLabel(?string $shippingLabel): static
-    {
-        $this->shippingLabel = $shippingLabel;
-        return $this;
     }
 
     public function getShippingLine1(): ?string
@@ -233,21 +181,9 @@ class Order
         return $this->shippingLine1;
     }
 
-    public function setShippingLine1(?string $shippingLine1): static
-    {
-        $this->shippingLine1 = $shippingLine1;
-        return $this;
-    }
-
     public function getShippingLine2(): ?string
     {
         return $this->shippingLine2;
-    }
-
-    public function setShippingLine2(?string $shippingLine2): static
-    {
-        $this->shippingLine2 = $shippingLine2;
-        return $this;
     }
 
     public function getShippingPostalCode(): ?string
@@ -255,21 +191,9 @@ class Order
         return $this->shippingPostalCode;
     }
 
-    public function setShippingPostalCode(?string $shippingPostalCode): static
-    {
-        $this->shippingPostalCode = $shippingPostalCode;
-        return $this;
-    }
-
     public function getShippingCity(): ?string
     {
         return $this->shippingCity;
-    }
-
-    public function setShippingCity(?string $shippingCity): static
-    {
-        $this->shippingCity = $shippingCity;
-        return $this;
     }
 
     public function getShippingCountry(): ?string
@@ -277,23 +201,10 @@ class Order
         return $this->shippingCountry;
     }
 
-    public function setShippingCountry(?string $shippingCountry): static
+    private function assertDraft(): void
     {
-        $this->shippingCountry = $shippingCountry;
-        return $this;
-    }
-
-    /**
-     * Copie les champs d'une Address dans le snapshot de la commande.
-     */
-    public function setShippingFromAddress(Address $address): static
-    {
-        $this->shippingLabel = $address->getLabel();
-        $this->shippingLine1 = $address->getLine1();
-        $this->shippingLine2 = $address->getLine2();
-        $this->shippingPostalCode = $address->getPostalCode();
-        $this->shippingCity = $address->getCity();
-        $this->shippingCountry = $address->getCountry();
-        return $this;
+        if ($this->isValid) {
+            throw new \LogicException(\sprintf('La commande %s est payée : elle ne change plus.', $this->orderNumber));
+        }
     }
 }

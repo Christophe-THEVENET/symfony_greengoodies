@@ -1,0 +1,27 @@
+@use "../abstracts" as *;
+
+.logo {
+    @include display-text("2xl", 700);
+
+    align-items: center;
+    display: flex;
+    gap: sp(2.75);
+    letter-spacing: -0.02em;
+
+    @include until(small) {
+        font-size: text("lg");
+        gap: sp(2);
+    }
+
+    &__mark {
+        @include display-text("lg", 700);
+
+        background: $olive;
+        block-size: sp(8);
+        border-radius: radius("sm");
+        color: $paper;
+        display: grid;
+        inline-size: sp(8);
+        place-items: center;
+    }
+}

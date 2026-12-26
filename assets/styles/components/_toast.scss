@@ -1,0 +1,35 @@
+@use "../abstracts" as *;
+
+// Message passager.
+.toast {
+    background: $olive-deep;
+    border-radius: radius("lg");
+    box-shadow: shadow("raised");
+    color: $paper;
+    font-size: text("sm");
+    font-weight: 500;
+    max-inline-size: min(26.25rem, 100vw - sp(12));
+    min-inline-size: 13.75rem;
+    padding: sp(3.5) sp(5.5);
+    transition: opacity dur(6), transform dur(6);
+
+    @include motion {
+        animation: toast-in dur(8) $ease-out;
+    }
+
+    &--error {
+        background: $terra;
+    }
+
+    &.is-leaving {
+        opacity: 0;
+        transform: translateY(sp(3));
+    }
+}
+
+@keyframes toast-in {
+    from {
+        opacity: 0;
+        transform: translateY(sp(4));
+    }
+}

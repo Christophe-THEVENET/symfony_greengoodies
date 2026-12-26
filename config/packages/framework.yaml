@@ -2,18 +2,12 @@
 framework:
     secret: '%env(APP_SECRET)%'
 
-    # Note that the session will be started ONLY if you read or write from it.
-    session: true
-
-    # Reverse proxy : par défaut 127.0.0.1 (= inactif, aucune IP forwardée n'est
-    # crue -> pas de spoofing possible). En prod, mettre TRUSTED_PROXIES à l'IP/
-    # plage du proxy (ex. réseau Docker) ET s'assurer que nginx pose lui-même la
-    # vraie IP client (X-Forwarded-For / X-Real-IP) en écrasant toute valeur cliente.
-    trusted_proxies: '%env(TRUSTED_PROXIES)%'
-    trusted_headers: ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto', 'x-forwarded-port']
-
-    #esi: true
-    #fragments: true
+    # Démarrée seulement si une page la lit ou l'écrit. Rangée dans var/, qu'une mise en ligne conserve : personne
+    # n'est déconnecté. Adresse réelle du visiteur et HTTPS : donnés par nginx, aucun mandataire à croire ici.
+    session:
+        save_path: '%kernel.project_dir%/var/sessions/%kernel.environment%'
+        cookie_secure: auto
+        cookie_samesite: lax
 
 when@test:
     framework:

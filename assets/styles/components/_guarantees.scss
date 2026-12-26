@@ -1,0 +1,31 @@
+@use "../abstracts" as *;
+
+// Garanties de la fiche produit.
+.guarantees {
+    background: $paper;
+    border-radius: radius("lg");
+    display: grid;
+    gap: sp(3);
+    grid-template-columns: repeat(2, 1fr);
+    margin-block: sp(8);
+    padding: sp(5);
+
+    @include until(mobile) {
+        grid-template-columns: 1fr;
+    }
+
+    &__item {
+        align-items: center;
+        color: $ink-soft;
+        display: flex;
+        font-size: text("sm");
+        gap: sp(2);
+    }
+
+    &__icon {
+        block-size: sp(4.5);
+        color: $olive;
+        flex-shrink: 0;
+        inline-size: sp(4.5);
+    }
+}

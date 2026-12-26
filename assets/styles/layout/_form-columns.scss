@@ -1,0 +1,12 @@
+@use "../abstracts" as *;
+
+// Deux champs côte à côte.
+.form-columns {
+    column-gap: sp(4);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+
+    @include until(mobile) {
+        grid-template-columns: 1fr;
+    }
+}

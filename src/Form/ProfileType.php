@@ -1,27 +1,37 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Form;
 
-use App\Entity\User;
+use App\Account\ProfileInput;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
-class ProfileType extends AbstractType
+/**
+ * @extends AbstractType<ProfileInput>
+ */
+final class ProfileType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
-        // L'email n'est pas modifiable : c'est l'identifiant de connexion (unique).
         $builder
-            ->add('firstname', TextType::class, ['label' => 'form.firstname'])
-            ->add('lastname', TextType::class, ['label' => 'form.lastname']);
+            ->add('firstname', TextType::class, [
+                'label' => 'form.firstname',
+                'empty_data' => '',
+                'attr' => ['autocomplete' => 'given-name'],
+            ])
+            ->add('lastname', TextType::class, [
+                'label' => 'form.lastname',
+                'empty_data' => '',
+                'attr' => ['autocomplete' => 'family-name'],
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
-        $resolver->setDefaults([
-            'data_class' => User::class,
-        ]);
+        $resolver->setDefaults(['data_class' => ProfileInput::class]);
     }
 }

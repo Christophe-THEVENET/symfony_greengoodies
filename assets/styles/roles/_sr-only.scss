@@ -1,0 +1,6 @@
+@use "../abstracts" as *;
+
+// Texte pour les lecteurs d'écran seulement.
+.sr-only {
+    @include visually-hidden;
+}

@@ -1,0 +1,31 @@
+@use "../abstracts" as *;
+
+// Apparition au défilement (assets/lib/reveal.js). Sans script, ou si le visiteur limite les animations, tout est visible.
+@media (scripting: enabled) {
+    @include motion {
+        [data-reveal] {
+            opacity: 0;
+            transform: translateY(sp(7.5));
+            transition: opacity dur(18) $ease-reveal, transform dur(18) $ease-reveal;
+
+            &.is-in {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        [data-reveal="fade"] {
+            transform: none;
+        }
+    }
+}
+
+// Fondu entre deux pages (Turbo, <meta name="view-transition">)
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: dur(7);
+
+    @include reduced-motion {
+        animation: none;
+    }
+}

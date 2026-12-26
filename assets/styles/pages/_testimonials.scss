@@ -1,0 +1,46 @@
+@use "../abstracts" as *;
+
+// Avis des clients : liste qui défile sur le côté (carousel_controller.js).
+.testimonials {
+    $gap: sp(6);
+
+    background: $sand;
+    padding-block: sp(27.5);
+
+    &__head {
+        display: grid;
+        gap: sp(3);
+        margin-block-end: sp(13.5);
+        text-align: center;
+    }
+
+    // La barre de défilement fait double emploi avec les flèches
+    &__track {
+        display: grid;
+        gap: $gap;
+        grid-auto-columns: calc((100% - 2 * #{$gap}) / 3);
+        grid-auto-flow: column;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+
+        @include until(tablet) {
+            grid-auto-columns: calc((100% - #{$gap}) / 2);
+        }
+
+        @include until(mobile) {
+            grid-auto-columns: 100%;
+        }
+    }
+
+    &__slide {
+        scroll-snap-align: start;
+    }
+
+    &__controls {
+        display: flex;
+        gap: sp(4);
+        justify-content: center;
+        margin-block-start: sp(7);
+    }
+}

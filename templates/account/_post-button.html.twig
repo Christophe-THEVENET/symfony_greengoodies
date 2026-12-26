@@ -1,0 +1,9 @@
+{#
+  Bouton qui modifie quelque chose : un formulaire avec jeton, jamais un lien.
+  - url, label ; class : style du bouton
+  - confirm : question posée avant l'envoi, facultative
+#}
+<form method="post" action="{{ url }}"{% if confirm is defined %} data-turbo-confirm="{{ confirm|trans }}"{% endif %}>
+    <input type="hidden" name="_token" value="{{ csrf_token('account') }}">
+    <button type="submit" class="{{ class|default('link-button') }}">{{ label|trans }}</button>
+</form>

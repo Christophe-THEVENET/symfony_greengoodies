@@ -1,76 +1,69 @@
-<header class="header" data-controller="header" data-header-active-class="is-open">
+{% set links = [
+    {url: path('app_home') ~ '#produits', label: 'nav.products'},
+    {url: path('app_home') ~ '#histoire', label: 'nav.story'},
+    {url: path('app_home') ~ '#valeurs', label: 'nav.values'},
+    {url: path('app_contact'), label: 'nav.contact'},
+] %}
+{% set count = cart_count() %}
+<header class="header" data-controller="header" data-action="keydown.esc->header#closeAll click@document->header#closeOutside">
     <div class="wrap header__bar">
-        <a href="{{ path('app_home') }}" class="logo">
-            <span class="logo__mark">G</span>GreenGoodies
-        </a>
+        {{ include('_partials/_logo.html.twig') }}
 
-        <nav class="nav" data-nav aria-label="{{ 'nav.aria_main'|trans }}">
+        <nav class="nav" aria-label="{{ 'nav.aria_main'|trans }}">
             <ul class="nav__list">
-                <li><a href="{{ path('app_home') }}#produits" data-scroll="produits">{{ 'nav.products'|trans }}</a></li>
-                <li><a href="{{ path('app_home') }}#histoire" data-scroll="histoire">{{ 'nav.story'|trans }}</a></li>
-                <li><a href="{{ path('app_home') }}#valeurs" data-scroll="valeurs">{{ 'nav.values'|trans }}</a></li>
-                <li><a href="{{ path('app_contact') }}">{{ 'nav.contact'|trans }}</a></li>
+                {% for link in links %}
+                    <li><a class="nav__link" href="{{ link.url }}">{{ link.label|trans }}</a></li>
+                {% endfor %}
             </ul>
         </nav>
 
-        <div class="header__right">
-            {# 1. Connexion / Compte #}
+        <div class="header__tools">
             {% if app.user %}
-                <div class="account-menu">
-                    <button type="button" class="account-menu__trigger" aria-haspopup="true">
-                        {{ app.user.firstname }}
-                        <svg class="account-menu__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                <div class="account-menu header__account" data-header-target="accountMenu">
+                    <button type="button" class="account-menu__trigger" aria-expanded="false" aria-controls="menu-compte" data-header-target="accountButton" data-action="header#toggleAccount">
+                        {{- app.user.firstname -}}
+                        {{ include('_partials/_icon.html.twig', {name: 'chevron', class: 'account-menu__chevron'}) }}
                     </button>
-                    <div class="account-menu__dropdown" role="menu">
-                        <a href="{{ path('app_account') }}" role="menuitem">{{ 'nav.account'|trans }}</a>
-                        <a href="{{ path('app_logout') }}" role="menuitem">{{ 'nav.logout'|trans }}</a>
+                    <div class="account-menu__dropdown" id="menu-compte">
+                        <a class="account-menu__item" href="{{ path('app_account') }}">{{ 'nav.account'|trans }}</a>
+                        {{ include('_partials/_logout.html.twig', {class: 'account-menu__item'}) }}
                     </div>
                 </div>
             {% else %}
-                <a href="{{ path('app_login') }}" class="icon-btn" aria-label="{{ 'nav.login'|trans }}">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+                <a class="icon-link" href="{{ path('app_login') }}">
+                    {{ include('_partials/_icon.html.twig', {name: 'user', class: 'icon-link__icon', stroke: 1.8}) }}
+                    <span class="sr-only">{{ 'nav.login'|trans }}</span>
                 </a>
             {% endif %}
 
-            {# 2. Panier (icône) #}
-            <a href="{{ path('app_cart') }}" class="cart-btn" aria-label="{{ 'nav.cart'|trans }}">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-                {% if cart_count() > 0 %}
-                    <span class="badge" data-cart-badge>{{ cart_count() }}</span>
-                {% else %}
-                    <span class="badge" data-cart-badge style="display:none;"></span>
-                {% endif %}
+            <a class="icon-link" href="{{ path('app_cart') }}">
+                {{ include('_partials/_icon.html.twig', {name: 'bag', class: 'icon-link__icon', stroke: 1.7}) }}
+                <span class="sr-only">{{ 'nav.cart'|trans }}</span>
+                <span class="icon-link__count" data-controller="cart-badge" data-action="cart:updated@document->cart-badge#update" data-cart-badge{{ count ? '' : ' hidden' }}>{{ count }}</span>
             </a>
 
-            {# 3. Langue (actif discret) #}
-            <div class="lang">
-                <a href="{{ path('app_locale', {_locale: 'fr'}) }}" class="{{ app.request.locale == 'fr' ? 'is-active' }}" hreflang="fr">FR</a>
-                <span>/</span>
-                <a href="{{ path('app_locale', {_locale: 'en'}) }}" class="{{ app.request.locale == 'en' ? 'is-active' }}" hreflang="en">EN</a>
-            </div>
+            <div class="header__language">{{ include('_partials/_language.html.twig') }}</div>
 
-            <button class="burger" data-header-target="burger" data-action="click->header#toggle" aria-label="Menu" aria-expanded="false">
-                <span></span><span></span><span></span>
+            <button type="button" class="burger" aria-expanded="false" aria-controls="menu-mobile" data-header-target="burger" data-action="header#toggleMenu">
+                <span class="sr-only">{{ 'nav.menu'|trans }}</span>
+                <span class="burger__bar"></span><span class="burger__bar"></span><span class="burger__bar"></span>
             </button>
         </div>
     </div>
 
-    {# Menu mobile #}
-    <nav class="nav nav--mobile" data-header-target="mobileMenu" data-nav aria-label="{{ 'nav.aria_mobile'|trans }}">
+    <nav class="mobile-nav" id="menu-mobile" aria-label="{{ 'nav.aria_mobile'|trans }}" data-header-target="menu">
         {% if app.user %}
-            <div class="nav--mobile__account">
-                <span class="nav--mobile__user">{{ app.user.firstname }}</span>
-                <a href="{{ path('app_account') }}" class="nav--mobile__sublink" data-action="click->header#closeOnLink">{{ 'nav.account'|trans }}</a>
-                <a href="{{ path('app_logout') }}" class="nav--mobile__sublink">{{ 'nav.logout'|trans }}</a>
+            <div class="mobile-nav__account">
+                <p class="mobile-nav__user">{{ app.user.firstname }}</p>
+                <a class="mobile-nav__link mobile-nav__link--small" href="{{ path('app_account') }}">{{ 'nav.account'|trans }}</a>
+                {{ include('_partials/_logout.html.twig', {class: 'mobile-nav__link mobile-nav__link--small'}) }}
             </div>
         {% endif %}
-        <ul class="nav--mobile__links">
-            <li><a href="{{ path('app_home') }}#produits" data-action="click->header#closeOnLink">{{ 'nav.products'|trans }}</a></li>
-            <li><a href="{{ path('app_home') }}#histoire" data-action="click->header#closeOnLink">{{ 'nav.story'|trans }}</a></li>
-            <li><a href="{{ path('app_home') }}#valeurs" data-action="click->header#closeOnLink">{{ 'nav.values'|trans }}</a></li>
-            <li><a href="{{ path('app_contact') }}" data-action="click->header#closeOnLink">{{ 'nav.contact'|trans }}</a></li>
+        <ul class="mobile-nav__list">
+            {% for link in links %}
+                <li><a class="mobile-nav__link" href="{{ link.url }}" data-action="header#closeAll">{{ link.label|trans }}</a></li>
+            {% endfor %}
         </ul>
+        {{ include('_partials/_language.html.twig') }}
     </nav>
-
-    <div class="header__overlay" data-header-target="overlay" data-action="click->header#closeOnOverlay"></div>
 </header>

@@ -1,4 +1,5 @@
-# Enable stateless CSRF protection for forms and logins/logouts
+# Protection contre les requêtes envoyées par un autre site, sans session : l'origine de la requête fait foi, avec un
+# jeton posé par les scripts du site (assets/controllers/csrf_protection_controller.js et assets/lib/http.js).
 framework:
     form:
         csrf_protection:
@@ -9,3 +10,7 @@ framework:
             - submit
             - authenticate
             - logout
+            - account
+            - cart
+            - checkout
+            - newsletter

@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ 'nav.account'|trans }} — GreenGoodies{% endblock %}
+{% block robots %}noindex{% endblock %}
+
+{% block body %}
+    <div class="content account">
+        <nav class="account-nav" aria-label="{{ 'nav.aria_account'|trans }}">
+            <ul>
+                {% for key, icon in {apercu: 'clock', commandes: 'truck', adresses: 'pin', profil: 'user'} %}
+                    <li>
+                        <a class="account-nav__link" href="{{ path('app_account', {onglet: key}) }}"{{ key == tab ? ' aria-current="page"' }}>
+                            {{ include('_partials/_icon.html.twig', {name: icon, class: 'account-nav__icon'}) }}
+                            {{ ('account.nav_' ~ key)|trans }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+            <div class="account-nav__logout">
+                {{ include('_partials/_logout.html.twig', {class: 'account-nav__link', icon: 'account-nav__icon'}) }}
+            </div>
+        </nav>
+
+        <div>
+            <header class="member">
+                <span class="member__initials" aria-hidden="true">{{ member.firstname|first|upper }}{{ member.lastname|first|upper }}</span>
+                <div>
+                    <h1 class="title title--small">{{ 'account.greeting'|trans }}, {{ member.firstname }}</h1>
+                    <p class="member__since">{{ 'account.member_since'|trans }} {{ member.createdAt|date('m/Y') }}</p>
+                </div>
+            </header>
+            {{ include('account/_' ~ tab ~ '.html.twig') }}
+        </div>
+    </div>
+{% endblock %}

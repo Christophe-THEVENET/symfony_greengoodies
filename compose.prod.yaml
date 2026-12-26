@@ -1,86 +1,171 @@
-# Orchestration de PRODUCTION (VPS), utilisée par deploy.sh :
-#   docker compose -f compose.prod.yaml <commande>
-# Aucun secret ici : tout vient de .env.local (non versionné) sur le serveur.
-# Le local utilise compose.yaml + compose.override.yaml (non versionnés).
+# Production sur le VPS (/var/www/greengoodies, alias SSH « greengoodies »), derrière Caddy (projet vps-edge).
+# Lancé par scripts/deploie.sh, toujours nommé : docker compose -f compose.prod.yaml <commande>. Aucun secret ici.
+#
+# Une démonstration sur un petit serveur partagé avec un vrai site (alblse) : elle ne doit jamais lui nuire. Mémoire
+# plafonnée, moins de temps processeur que lui, arrêtée la première si la mémoire manque. Et si un intrus entrait par le
+# site, il n'irait pas plus loin : chaque conteneur a les droits au plus juste, son réseau et ses seuls secrets.
 name: greengoodies
 
-# Site de démonstration : sur ce VPS partagé, le site du club alblse passe avant lui. En cas de manque de
-# mémoire, ses conteneurs sont arrêtés en premier (oom_score_adj) ; il reçoit moins de temps processeur
-# quand les deux sites en demandent (cpu_shares, 1024 par défaut).
-x-cede-la-priorite: &cede-la-priorite
+x-commun: &commun
+  restart: unless-stopped
+  # Rien ne s'écrit dans un conteneur, sauf dans les dossiers nommés plus bas
+  read_only: true
+  # Aucun privilège de root, et aucun programme n'en gagne en cours de route
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
   oom_score_adj: 500
+  # La moitié du réglage par défaut de Docker (1024)
   cpu_shares: 512
+  # Disque du VPS partagé : 30 Mo de journaux au plus par conteneur
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
 
 services:
   db:
+    <<: *commun
     image: mysql:8.4
-    restart: unless-stopped
-    <<: *cede-la-priorite
+    user: mysql
+    # Petite base : environ 150 Mo de mémoire au lieu de 460
     command:
       - --character-set-server=utf8mb4
       - --collation-server=utf8mb4_unicode_ci
-      # Petite base de démonstration : environ 150 Mo au lieu de 460
       - --performance-schema=OFF
       - --innodb-buffer-pool-size=64M
       - --max-connections=20
-    env_file:
-      - .env.local
+    # Mots de passe de la base, et rien d'autre
+    env_file: .env.mysql.local
     volumes:
-      # Volume créé en MySQL 8.4 (oct. 2026). L'ancien « db_data » (hérité de 5.7,
-      # tables système MyISAM) est conservé à part comme sauvegarde.
       - mysql_data:/var/lib/mysql
-    networks:
-      - appnet
+    tmpfs:
+      - /tmp
+      - /var/run/mysqld:mode=1777
+    mem_limit: 512m
+    pids_limit: 100
     healthcheck:
-      # ping sans identifiants : renvoie 0 dès que le serveur répond
+      # Sans identifiants : répond dès que le serveur est prêt
       test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
-      interval: 5s
+      interval: 30s
       timeout: 5s
-      retries: 30
+      retries: 5
       start_period: 60s
+      start_interval: 2s
+    networks:
+      - base
 
   php:
+    <<: *commun
     build:
       context: ./docker/php
-    restart: unless-stopped
-    <<: *cede-la-priorite
-    env_file:
-      - .env.local
+      target: prod
+    image: greengoodies-php:prod
+    user: www-data
+    env_file: .env.local
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: "0"
     volumes:
-      - ./:/var/www/html
-    expose:
-      - "9000"
+      # Le code est en lecture seule : le serveur exécute lui-même des fichiers de ce dossier (Git, Docker Compose) à
+      # chaque mise en ligne. Un intrus qui pourrait les écrire aurait tout le VPS, alblse compris.
+      - .:/var/www/html:ro
+      - site_var:/var/www/html/var
+      # Secrets déjà reçus par « env_file » : les fichiers paraissent vides au site
+      - /dev/null:/var/www/html/.env.local:ro
+      - /dev/null:/var/www/html/.env.mysql.local:ro
+    tmpfs:
+      - /tmp
+    mem_limit: 384m
+    pids_limit: 50
     depends_on:
       db:
         condition: service_healthy
     networks:
-      appnet:
-        # Nom propre au projet, utilisé par nginx : relié aussi au réseau partagé edge,
-        # nginx y verrait sous le nom « php » le conteneur PHP d'alblse
-        aliases:
-          - greengoodies-php
+      base:
+      web:
+        aliases: [greengoodies-php]
+      # Vers Stripe
+      sortie:
 
   nginx:
+    <<: *commun
     image: nginx:stable
-    restart: unless-stopped
-    <<: *cede-la-priorite
-    # Aucun port publié : Caddy (projet « edge ») reçoit le trafic et le transmet par le réseau edge
+    user: nginx
     volumes:
-      - ./:/var/www/html:ro
+      # Les fichiers publics seulement : nginx n'a besoin ni du code, ni des secrets
+      - ./public:/var/www/html/public:ro
+      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    tmpfs:
+      - /run:mode=1777
+      - /var/cache/nginx:mode=1777
+    mem_limit: 64m
+    pids_limit: 20
     depends_on:
       - php
+    healthcheck:
+      # Toute la chaîne : nginx, PHP, base
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1/_sante"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+      start_interval: 2s
     networks:
-      appnet:
+      web:
+      # Aucun port publié : Caddy joint le site par ce réseau, sous ce nom
       edge:
-        aliases:
-          - greengoodies-nginx
+        aliases: [greengoodies-nginx]
+
+  # Outils de la mise en ligne : Composer, styles, fichiers compilés. Lancé le temps d'une commande, jamais avec le site.
+  # Il écrit le code, mais ni ce que le serveur exécute lui-même, ni un secret : une dépendance piégée n'en verrait aucun.
+  outils:
+    <<: *commun
+    profiles: [outils]
+    restart: "no"
+    build:
+      context: ./docker/php
+      target: outils
+    image: greengoodies-php:outils
+    # Le compte du serveur à qui appartient le dossier du site
+    user: "${SITE_UID:-1001}:${SITE_GID:-1001}"
+    environment:
+      APP_ENV: prod
+      APP_DEBUG: "0"
+    volumes:
+      - .:/var/www/html
+      - ./.git:/var/www/html/.git:ro
+      - ./.env:/var/www/html/.env:ro
+      - ./compose.prod.yaml:/var/www/html/compose.prod.yaml:ro
+      - ./docker:/var/www/html/docker:ro
+      - ./scripts:/var/www/html/scripts:ro
+      - /dev/null:/var/www/html/.env.local:ro
+      - /dev/null:/var/www/html/.env.mysql.local:ro
+    tmpfs:
+      - /tmp:mode=1777
+      # Vide à chaque fois : il ne charge jamais le cache PHP du site, qu'un intrus aurait pu piéger. « exec » : le
+      # compilateur Sass y est téléchargé, et Docker interdit par défaut d'exécuter un fichier gardé en mémoire
+      - /var/www/html/var:exec,mode=1777
+      # Clés de l'API, cachées
+      - /var/www/html/config/jwt:mode=1777
+    mem_limit: 768m
+    pids_limit: 100
+    networks:
+      - sortie
 
 volumes:
   mysql_data:
+  # Cache, sessions, plafonds de tentatives : tout ce que le site écrit
+  site_var:
 
 networks:
-  appnet:
-  # Réseau partagé du VPS, créé une fois hors de ce fichier (docker network create --subnet 172.30.0.0/24 edge)
+  # Ni Internet, ni Caddy
+  base:
+    internal: true
+  web:
+    internal: true
+  sortie:
+  # Réseau de Caddy, créé une fois pour tous les sites du VPS (projet vps-edge)
   edge:
     external: true

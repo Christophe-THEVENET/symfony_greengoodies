@@ -1,0 +1,50 @@
+@use "../abstracts" as *;
+
+// Un chiffre du compte.
+.stat {
+    background: $paper;
+    border-radius: radius("xl");
+    box-shadow: shadow("card");
+    display: grid;
+    gap: sp(1);
+    justify-items: start;
+    padding: sp(6);
+
+    &__badge {
+        @include circle(sp(12));
+
+        border-radius: radius("md");
+        margin-block-end: sp(3);
+
+        &--terra {
+            background: tint($terra, "medium");
+            color: $terra;
+        }
+
+        &--olive {
+            background: tint($olive, "medium");
+            color: $olive;
+        }
+
+        &--clay {
+            background: tint($clay, "medium");
+            color: $clay;
+        }
+    }
+
+    &__icon {
+        block-size: sp(6);
+        inline-size: sp(6);
+    }
+
+    &__value {
+        @include display-text("title-small", 700);
+
+        line-height: 1;
+    }
+
+    &__label {
+        color: $ink-soft;
+        font-size: text("sm");
+    }
+}

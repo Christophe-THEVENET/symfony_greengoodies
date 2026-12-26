@@ -1,338 +1,91 @@
-@use "../abstracts/_all" as *;
+@use "../abstracts" as *;
 
-// ============================================================
-// FICHE PRODUIT
-// ============================================================
-.product-detail {
-    @include container;
+// Fiche d'un produit.
+.product {
     display: grid;
+    gap: sp(16);
     grid-template-columns: 1fr 1fr;
-    gap: 4rem;
-    // Dégage le header fixe (~72px) avec de l'air au-dessus
-    padding-block: 130px 5rem;
 
-    @media screen and (max-width: $breakpoint-tablette) {
+    @include until(tablet) {
+        gap: sp(8);
         grid-template-columns: 1fr;
-        gap: 2rem;
-        padding-block: 110px 4rem;
     }
-}
 
-// --- PHOTO PRODUIT (image unique) ---
-// Épinglée en haut de sa colonne (align-self: start) avec une hauteur fixe
-// (aspect-ratio) : elle ne bouge pas quand l'accordéon change la hauteur de
-// la colonne d'infos. Pas de sticky pour éviter tout saut au repli/dépli.
-.product-media {
-    align-self: start;
-    aspect-ratio: 4 / 5;
-    border-radius: $radius-xl;
-    overflow: hidden;
-    background: $card;
-    box-shadow: 0 40px 80px -50px rgba(50, 36, 27, .5);
-
-    img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        object-position: center;
+    // En haut de sa colonne : la photo ne bouge pas quand un volet s'ouvre à côté
+    &__media {
+        align-self: start;
+        aspect-ratio: 4 / 5;
+        background: $sand;
+        border-radius: radius("xl");
+        box-shadow: shadow("frame");
+        overflow: hidden;
     }
-}
 
-// --- INFOS PRODUIT ---
-.product-info {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
+    &__image {
+        @include cover;
+    }
 
     &__back {
-        font-size: $fs-body-sm;
         color: $ink-soft;
-        margin-bottom: 1.5rem;
+        display: inline-block;
+        font-size: text("sm");
+        margin-block-end: sp(6);
 
         &:hover {
-            color: $terra;
+            color: $terra-deep;
         }
     }
 
     &__category {
-        font-size: $fs-caption;
-        font-weight: $fw-600;
-        color: $terra;
-        text-transform: uppercase;
+        color: $terra-deep;
+        font-size: text("xs");
+        font-weight: 600;
         letter-spacing: 0.08em;
-        margin-bottom: 0.5rem;
+        text-transform: uppercase;
     }
 
     &__title {
-        font-family: $fontDisplay;
-        font-size: $fs-h2;
-        font-weight: $fw-600;
-        color: $ink;
-        margin-bottom: 0.75rem;
+        margin-block: sp(2) sp(3);
     }
 
     &__rating {
-        display: flex;
         align-items: center;
-        gap: 0.5rem;
-        margin-bottom: 1rem;
-        font-size: $fs-body-sm;
         color: $ink-soft;
+        display: flex;
+        font-size: text("sm");
+        gap: sp(2);
+    }
 
-        &-stars {
-            color: $terra;
-            display: flex;
-            gap: 0.1rem;
-        }
+    &__stars {
+        color: $terra;
+    }
 
-        a {
-            text-decoration: underline;
-            color: $ink-soft;
-        }
+    &__prices {
+        align-items: baseline;
+        display: flex;
+        gap: sp(3);
+        margin-block: sp(4) sp(6);
     }
 
     &__price {
-        display: flex;
-        align-items: baseline;
-        gap: 0.75rem;
-        margin-bottom: 1.5rem;
+        @include display-text("4xl", 700);
 
-        &-current {
-            font-family: $fontDisplay;
-            font-size: $fs-price-lg;
-            font-weight: $fw-700;
-            color: $terra;
-        }
-
-        &-old {
-            font-size: $fs-body;
-            color: $ink-soft;
-            text-decoration: line-through;
-        }
-
-        &-badge {
-            font-size: $fs-caption;
-            font-weight: $fw-600;
-            background: rgba($olive, 0.12);
-            color: $olive-deep;
-            padding: 0.2rem 0.6rem;
-            border-radius: $radius-full;
-        }
-    }
-}
-
-// --- QUANTITÉ ---
-.qty-selector {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-bottom: 1.5rem;
-
-    &__label {
-        font-size: $fs-body-sm;
-        font-weight: $fw-600;
-        color: $ink;
-        margin-right: 0.25rem;
-    }
-
-    &__input {
-        width: 52px;
-        text-align: center;
-        border: none;
-        padding: 0.5rem 0;
-        font-family: $fontDisplay;
-        font-size: $fs-body;
-        font-weight: $fw-700;
-        color: $ink;
-        background: transparent;
-        outline: none;
-
-        // Cacher les flèches natives
-        -moz-appearance: textfield;
-        &::-webkit-inner-spin-button,
-        &::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-    }
-}
-
-// Boutons + / - (ronds, cohérents avec le design)
-.qty-btn {
-    width: 40px;
-    height: 40px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    border: 1.5px solid $line;
-    background: $paper;
-    color: $ink;
-    font-size: 20px;
-    line-height: 1;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-    transition: border-color 0.25s, color 0.25s, background 0.25s;
-
-    &:hover {
-        border-color: $terra;
         color: $terra;
-    }
-}
-
-// --- CTA AJOUT PANIER ---
-.product-cta {
-    display: flex;
-    gap: 1rem;
-    margin-bottom: 2rem;
-
-    @media screen and (max-width: $breakpoint-mobile) {
-        flex-direction: column;
+        line-height: 1.4;
     }
 
-    .btn--solid {
-        @include btn-lg;
-        flex: 1;
-        justify-content: center;
-    }
-}
-
-// --- GARANTIES ---
-.guarantees {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.75rem;
-    margin-bottom: 2rem;
-    padding: 1.25rem;
-    background: $paper;
-    border-radius: $radius-lg;
-
-    @media screen and (max-width: $breakpoint-mobile) {
-        grid-template-columns: 1fr;
-    }
-
-    &__item {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        font-size: $fs-body-sm;
+    &__old-price {
         color: $ink-soft;
-
-        svg {
-            width: 18px;
-            height: 18px;
-            color: $olive;
-            flex-shrink: 0;
-        }
-    }
-}
-
-// --- ACCORDÉON ---
-.accordion {
-    border-top: 1px solid $line;
-
-    &__item {
-        border-bottom: 1px solid $line;
     }
 
-    // Enveloppe de titre autour du déclencheur : purement sémantique, elle ne
-    // doit rien apporter visuellement (le bouton porte déjà toute la typo).
-    &__heading {
-        font: inherit;
-        margin: 0;
+    &__discount {
+        @include pill;
+
+        background: tint($olive, "medium");
+        color: $olive-deep;
     }
 
-    &__trigger {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 1rem 0;
-        background: none;
-        border: none;
-        font-family: $fontDisplay;
-        font-size: $fs-body;
-        font-weight: $fw-600;
-        color: $ink;
-        cursor: pointer;
-        text-align: left;
-
-        svg {
-            width: 20px;
-            height: 20px;
-            transition: transform 0.3s $ease-out;
-            color: $ink-soft;
-        }
-
-        &[aria-expanded="true"] svg {
-            transform: rotate(180deg);
-        }
-    }
-
-    &__panel {
-        overflow: hidden;
-        max-height: 0;
-        transition: max-height 0.4s $ease-out;
-        color: $ink-soft;
-        font-size: $fs-body-sm;
-        line-height: 1.7;
-
-        &.is-open {
-            max-height: 300px;
-        }
-
-        &-inner {
-            padding: 0 0 1.25rem;
-        }
-    }
-}
-
-// --- TRUST STRIP ---
-.trust {
-    @include container;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2rem;
-    padding-block: 4rem;
-    border-top: 1px solid $line;
-
-    @media screen and (max-width: $breakpoint-tablette) {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    @media screen and (max-width: $breakpoint-mobile) {
-        grid-template-columns: 1fr;
-    }
-
-    &__item {
-        text-align: center;
-
-        svg {
-            width: 32px;
-            height: 32px;
-            margin: 0 auto 0.75rem;
-            color: $olive;
-        }
-
-        &-title {
-            font-family: $fontDisplay;
-            font-size: $fs-body-sm;
-            font-weight: $fw-600;
-            color: $ink;
-            margin-bottom: 0.25rem;
-        }
-
-        &-text {
-            font-size: $fs-caption;
-            color: $ink-soft;
-        }
-    }
-}
-
-// --- PRODUITS SIMILAIRES ---
-.related {
-    padding-block: 1rem 5rem;
-
-    .sec-head {
-        margin-bottom: 40px;
+    &__add {
+        margin-block-start: sp(6);
     }
 }

@@ -1,0 +1,33 @@
+@use "../abstracts" as *;
+
+// Choix de la langue : FR / EN.
+.language {
+    display: flex;
+    font-size: text("xs");
+
+    &__item {
+        align-items: center;
+        display: flex;
+
+        + .language__item::before {
+            color: $ink-soft;
+            content: "/";
+        }
+    }
+
+    &__link {
+        color: $ink-soft;
+        min-inline-size: sp(6);
+        padding: sp(1) sp(1.5);
+        text-align: center;
+
+        &:hover {
+            color: $ink;
+        }
+
+        &[aria-current] {
+            color: $ink;
+            font-weight: 700;
+        }
+    }
+}

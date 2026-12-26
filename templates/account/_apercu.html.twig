@@ -1,0 +1,17 @@
+<ul class="stats">
+    {% for stat in [
+        {icon: 'truck', tone: 'terra', value: orders|length, label: 'account.stat_orders'},
+        {icon: 'pin', tone: 'olive', value: member.addresses|length, label: 'account.stat_addresses'},
+        {icon: 'clock', tone: 'clay', value: member.createdAt|date('Y'), label: 'account.member_since'},
+    ] %}
+        <li class="stat">
+            <span class="stat__badge stat__badge--{{ stat.tone }}">{{ include('_partials/_icon.html.twig', {name: stat.icon, class: 'stat__icon'}) }}</span>
+            <strong class="stat__value">{{ stat.value }}</strong>
+            <span class="stat__label">{{ stat.label|trans }}</span>
+        </li>
+    {% endfor %}
+</ul>
+<section>
+    <h2 class="title title--block account__title">{{ 'account.orders_title'|trans }}</h2>
+    {{ include('account/_order-list.html.twig', {orders: orders|slice(0, 3)}) }}
+</section>

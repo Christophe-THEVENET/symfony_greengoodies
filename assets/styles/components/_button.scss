@@ -1,0 +1,75 @@
+@use "../abstracts" as *;
+
+// Bouton, et lien qui en a l'apparence.
+.button {
+    align-items: center;
+    background: none;
+    border: 2px solid transparent;
+    border-radius: radius("full");
+    color: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    font-family: $font-body;
+    font-size: text("sm");
+    font-weight: 700;
+    gap: sp(2.5);
+    justify-content: center;
+    padding: sp(3.5) sp(7);
+    transition: background dur(7), border-color dur(7), color dur(7), transform dur(7);
+
+    &:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+    }
+
+    // Action principale
+    &--solid {
+        background: $terra;
+        color: $paper;
+
+        &:hover:not(:disabled) {
+            background: $terra-deep;
+        }
+    }
+
+    // Action secondaire
+    &--ghost {
+        border-color: $ink;
+
+        &:hover:not(:disabled) {
+            background: $ink;
+            color: $paper;
+        }
+    }
+
+    // Action irréversible
+    &--danger {
+        border-color: $danger;
+        color: $danger;
+
+        &:hover:not(:disabled) {
+            background: $danger;
+            color: $paper;
+        }
+    }
+
+    // Dernière étape d'un parcours : panier, commande, connexion
+    &--large {
+        box-shadow: shadow("button");
+        font-size: text("xl");
+        font-weight: 600;
+        padding: sp(3.5) sp(10);
+
+        @include until(mobile) {
+            padding-inline: sp(5);
+        }
+
+        &:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+    }
+
+    &--block {
+        inline-size: 100%;
+    }
+}

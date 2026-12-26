@@ -1,6 +1,9 @@
 twig:
     file_name_pattern: '*.twig'
-    form_themes: ['form/toggle_password.html.twig']
+    # Dates en UTC en base, à l'heure de Paris à l'écran
+    date:
+        timezone: Europe/Paris
+    form_themes: ['form/theme.html.twig']
 
 when@test:
     twig:

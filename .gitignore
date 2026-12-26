@@ -1,42 +1,27 @@
-###> symfony/framework-bundle ###
+# Réglages et secrets : .env se crée à partir de .env.example, .env.local ne quitte jamais la machine
+/.env
 /.env.local
 /.env.local.php
 /.env.*.local
-/.env.prod
-/config/secrets/prod/prod.decrypt.private.php
-/public/bundles/
-/var/
-/vendor/
-###< symfony/framework-bundle ###
-
-###> phpunit/phpunit ###
-/phpunit.xml
-/.phpunit.cache/
-###< phpunit/phpunit ###
-
-###> symfony/asset-mapper ###
-/public/assets/
-/assets/vendor/
-###< symfony/asset-mapper ###
-/memo.md
-
-###> lexik/jwt-authentication-bundle ###
+/.env.mysql.local
 /config/jwt/*.pem
-###< lexik/jwt-authentication-bundle ###
+/config/secrets/prod/prod.decrypt.private.php
 
-# Référence design (handoff, hors dépôt)
+# Dépendances et fichiers construits
+/vendor/
+/node_modules/
+/assets/vendor/
+/public/assets/
+/public/bundles/
+/public/.maintenance
+/var/
+
+# Outils de contrôle
+/.php-cs-fixer.cache
+/.phpunit.cache/
+/phpunit.xml
+
+# Fichiers de travail du développeur
+/.claude/settings.local.json
+/memo.md
 /refonte_design/
-
-# Orchestration :
-#  - prod  : compose.prod.yaml VERSIONNÉ (aucun secret, tout vient de .env.local),
-#            utilisé par deploy.sh -> plus de config éditée à la main sur le serveur
-#  - local : compose.yaml + compose.override.yaml, hors dépôt (chargés auto par
-#            Docker Compose ; absents du serveur, donc jamais lus en prod par erreur)
-#  - docker-compose.yml : ancien fichier prod, remplacé par compose.prod.yaml
-/compose.yaml
-/compose.override.yaml
-/docker-compose.yml
-/docker/nginx/default.local.conf
-
-# Claude Code : settings locaux (non partagés)
-.claude/settings.local.json

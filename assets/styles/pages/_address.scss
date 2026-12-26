@@ -1,0 +1,39 @@
+@use "../abstracts" as *;
+
+// Une adresse de livraison.
+.address {
+    background: $paper;
+    border-radius: radius("lg");
+    box-shadow: shadow("card");
+    display: flex;
+    flex-direction: column;
+    gap: sp(4);
+    padding: sp(5) sp(6);
+    position: relative;
+
+    &--default {
+        background: tint($terra, "faint");
+    }
+
+    &__badge {
+        @include pill;
+
+        background: $terra;
+        color: $paper;
+        inset: sp(4) sp(4) auto auto;
+        position: absolute;
+    }
+
+    &__lines {
+        color: $ink-soft;
+        flex: 1;
+        font-size: text("sm");
+    }
+
+    &__actions {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: sp(1) sp(4);
+    }
+}

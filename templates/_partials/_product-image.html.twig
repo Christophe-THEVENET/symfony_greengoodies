@@ -1,0 +1,7 @@
+{#
+  Photo d'un produit. La base garde le nom du fichier d'origine (.png) ; la photo est servie en WebP.
+  - file, alt
+  - class : élément du bloc qui l'emploie
+  - main : photo principale de la page, chargée en priorité (les autres attendent d'être visibles)
+#}
+<img class="{{ class }}" src="{{ asset('img/products/' ~ file|replace({'.png': '.webp'})) }}" alt="{{ alt }}" width="512" height="506"{{ main|default(false) ? ' fetchpriority="high"' : ' loading="lazy"' }}>

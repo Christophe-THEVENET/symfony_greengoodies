@@ -1,0 +1,45 @@
+@use "../abstracts" as *;
+
+// Titres du site. Le niveau (h1, h2…) dit la place dans la page, la variante dit la taille.
+.title {
+    font-family: $font-display;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    text-wrap: balance;
+
+    // Grand titre de l'accueil
+    &--hero {
+        font-size: text("title-hero");
+        font-weight: 800;
+        line-height: 0.9;
+    }
+
+    &--display {
+        font-size: text("title-display");
+    }
+
+    &--section {
+        font-size: text("title-section");
+    }
+
+    // Titre principal d'une page intérieure
+    &--page {
+        font-size: text("title-page");
+    }
+
+    &--small {
+        font-size: text("title-small");
+        font-weight: 600;
+        letter-spacing: normal;
+        line-height: 1.15;
+    }
+
+    // Titre d'un bloc dans une page
+    &--block {
+        font-size: text("xl");
+        font-weight: 600;
+        letter-spacing: normal;
+        line-height: 1.15;
+    }
+}

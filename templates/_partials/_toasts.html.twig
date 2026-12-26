@@ -1,0 +1,13 @@
+{#
+  Messages passagers : ceux du serveur (« flash ») et ceux des scripts (assets/lib/toast.js), lus à voix haute par les
+  lecteurs d'écran. Un visiteur sans session n'en a pas : inutile de lui en ouvrir une.
+#}
+<div class="toasts" data-controller="toasts" data-unexpected-error="{{ 'toast.unexpected_error'|trans }}" aria-live="polite">
+    {% if app.request.hasPreviousSession %}
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <p class="toast toast--{{ type }}" data-toasts-target="toast">{{ message|trans }}</p>
+            {% endfor %}
+        {% endfor %}
+    {% endif %}
+</div>

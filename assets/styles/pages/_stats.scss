@@ -1,0 +1,13 @@
+@use "../abstracts" as *;
+
+// Chiffres du compte.
+.stats {
+    display: grid;
+    gap: sp(4);
+    grid-template-columns: repeat(3, 1fr);
+    margin-block-end: sp(10);
+
+    @include until(mobile) {
+        grid-template-columns: 1fr;
+    }
+}

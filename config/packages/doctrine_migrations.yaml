@@ -1,6 +1,7 @@
 doctrine_migrations:
     migrations_paths:
-        # namespace is arbitrary but should be different from App\Migrations
-        # as migrations classes should NOT be autoloaded
+        # Hors de src/ : l'application ne charge jamais ces classes
         'DoctrineMigrations': '%kernel.project_dir%/migrations'
+    # MySQL valide chaque ALTER TABLE à part : une transaction ne protégerait de rien
+    transactional: false
     enable_profiler: false

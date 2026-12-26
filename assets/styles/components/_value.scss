@@ -1,0 +1,74 @@
+@use "../abstracts" as *;
+
+// Engagement de la boutique, sur une photo très discrète.
+.value {
+    border-radius: radius("xl");
+    color: $paper;
+    display: flex;
+    flex-direction: column;
+    gap: sp(3);
+    justify-content: flex-end;
+    min-block-size: 18.75rem;
+    overflow: hidden;
+    padding: sp(9.5) sp(8);
+    position: relative;
+
+    &::before {
+        background: center / cover;
+        content: "";
+        inset: 0;
+        opacity: 0.1;
+        position: absolute;
+    }
+
+    &--durability {
+        background: $night;
+
+        &::before {
+            background-image: url("../img/site/register.webp");
+        }
+    }
+
+    &--ethics {
+        background: $terra;
+
+        &::before {
+            background-image: url("../img/site/convictions.webp");
+            opacity: 0.06;
+        }
+    }
+
+    &--ecology {
+        background: $olive-deep;
+
+        &::before {
+            background-image: url("../img/site/valeurs.webp");
+            opacity: 0.17;
+        }
+    }
+
+    &__number {
+        @include display-text("5xl", 800);
+
+        inset: sp(6) sp(7.5) auto auto;
+        line-height: 1;
+        opacity: 0.22;
+        position: absolute;
+    }
+
+    // Au-dessus de la photo
+    &__title,
+    &__text {
+        position: relative;
+    }
+
+    &__title {
+        @include display-text("3xl", 700);
+
+        line-height: 1.15;
+    }
+
+    &__text {
+        font-size: text("md");
+    }
+}

@@ -1,0 +1,45 @@
+# Description de l'API au format OpenAPI, tirée du code : /api/doc.json
+nelmio_api_doc:
+    documentation:
+        info:
+            title: GreenGoodies
+            description: Catalogue de la boutique, pour les membres qui ont activé l'accès API dans leur compte.
+            version: 1.0.0
+        components:
+            securitySchemes:
+                Bearer:
+                    type: http
+                    scheme: bearer
+                    bearerFormat: JWT
+        security:
+            - Bearer: []
+        paths:
+            /api/login_check:
+                post:
+                    summary: Obtenir un jeton, valable une heure
+                    tags: [Connexion]
+                    security: []
+                    requestBody:
+                        required: true
+                        content:
+                            application/json:
+                                schema:
+                                    type: object
+                                    required: [username, password]
+                                    properties:
+                                        username: { type: string, format: email }
+                                        password: { type: string, format: password }
+                    responses:
+                        '200':
+                            description: Jeton à envoyer dans l'en-tête « Authorization »
+                            content:
+                                application/json:
+                                    schema:
+                                        type: object
+                                        properties:
+                                            token: { type: string }
+                        '401': { description: Adresse ou mot de passe incorrect }
+                        '429': { description: Trop de tentatives }
+    areas:
+        default:
+            path_patterns: ['^/api/(?!doc)']

@@ -1,56 +1,48 @@
+{#
+  Squelette de toutes les pages. Une page remplit « title », « meta_description » et « body ». Une page privée ou sans
+  intérêt pour les moteurs de recherche remplit « robots » avec « noindex ».
+#}
 <!DOCTYPE html>
-<html lang="{{ app.request.locale|default('fr') }}">
+<html lang="{{ app.request.locale }}">
     <head>
         <meta charset="UTF-8">
-        <title>{% block title %}GreenGoodies — Épicerie bio & éthique{% endblock %}</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}{{ 'meta.title'|trans }}{% endblock %}</title>
         <meta name="description" content="{% block meta_description %}{{ 'meta.default'|trans }}{% endblock %}">
-        {# Canonique auto-référente sur le chemin seul : évite que les variantes
-           avec query string (tracking, ancres de tri) soient indexées séparément. #}
-        <link rel="canonical" href="{{ app.request.schemeAndHttpHost ~ app.request.pathInfo }}">
-        <link rel="icon" href="{{ asset('img/favicon.png') }}" type="image/x-icon">
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        {# Polices auto-hébergées préchargées : prêtes avant le paint → plus de
-           reflow titre/chips au premier chargement (et conforme RGPD, pas de CDN). #}
+        {# Sans les paramètres : une même page n'est référencée qu'une fois #}
+        {% set canonical = app.request.schemeAndHttpHost ~ app.request.pathInfo %}
+        <link rel="canonical" href="{{ canonical }}">
+        <meta name="robots" content="{% block robots %}index, follow{% endblock %}">
+        <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+        <meta property="og:site_name" content="GreenGoodies">
+        <meta property="og:locale" content="{{ app.request.locale == 'en' ? 'en_GB' : 'fr_FR' }}">
+        <meta property="og:title" content="{{ block('title') }}">
+        <meta property="og:description" content="{{ block('meta_description') }}">
+        <meta property="og:url" content="{{ canonical }}">
+        <meta property="og:image" content="{% block og_image %}{{ absolute_url(asset('img/site/partage.jpg')) }}{% endblock %}">
+        <meta name="twitter:card" content="summary_large_image">
+        {% block structured_data %}{% endblock %}
+        <link rel="icon" href="{{ asset('img/favicon.png') }}" type="image/png">
+        {# Polices du site, hébergées ici : prêtes avant l'affichage du texte #}
         <link rel="preload" href="{{ asset('fonts/bricolage-grotesque-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
         <link rel="preload" href="{{ asset('fonts/hanken-grotesk-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
-
-        {# Pas d'aperçu Turbo en cache : les visites « advance » rendent une seule
-           fois (pas d'instantané périmé affiché puis remplacé), ce qui évite les
-           doubles rendus/doubles fondus. Le retour navigateur (visite « restore »)
-           continue d'utiliser le cache. Surchargé en « no-cache » sur les pages au
-           contenu volatil (panier). #}
-        {% block head_meta %}<meta name="turbo-cache-control" content="no-preview">{% endblock %}
-        {# Turbo 8 précharge les liens au survol : désactivé, car certains liens GET
-           ont un effet de bord (déconnexion, changement de langue). #}
+        <link rel="stylesheet" href="{{ asset('styles/app.scss') }}">
+        {# Repris par Turbo pour les éléments qu'il ajoute à la page #}
+        <meta name="csp-nonce" content="{{ csp_nonce() }}">
+        {# Navigation : fondu entre deux pages ; jamais de copie périmée affichée d'abord ; pas de page demandée au survol
+           d'un lien, car changer de langue est un lien #}
+        <meta name="view-transition" content="same-origin">
+        <meta name="turbo-cache-control" content="{% block turbo_cache %}no-preview{% endblock %}">
         <meta name="turbo-prefetch" content="false">
-        {% block stylesheets %}
-        {% endblock %}
-
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
+        {% block javascripts %}{{ importmap('app', {nonce: csp_nonce()}) }}{% endblock %}
     </head>
-    <body>
-
-        <div {{ stimulus_controller('notification') }}></div>
-
-        {# Notification toast (passage session PHP -> sessionStorage JS) #}
-        {% if app.session.get('toast') %}
-        <script>sessionStorage.setItem('toast', '{{ app.session.get('toast')|e('js') }}');</script>
-        {% do app.session.remove('toast') %}
-        {% endif %}
-
-        {% if app.session.get('error') %}
-        <script>sessionStorage.setItem('error', '{{ app.session.get('error')|trans({}, 'security')|e('js') }}');</script>
-        {% do app.session.remove('error') %}
-        {% endif %}
-
-        {% include './_partials/_header.html.twig' %}
-
-        <main>
+    <body class="page {% block page_class %}{% endblock %}">
+        <a class="page__skip" href="#contenu">{{ 'nav.skip'|trans }}</a>
+        {% block header %}{{ include('_partials/_header.html.twig') }}{% endblock %}
+        <main class="page__main" id="contenu" tabindex="-1">
             {% block body %}{% endblock %}
         </main>
-
-        {% include './_partials/_footer.html.twig' %}
+        {% block footer %}{{ include('_partials/_footer.html.twig') }}{% endblock %}
+        {{ include('_partials/_toasts.html.twig') }}
     </body>
 </html>

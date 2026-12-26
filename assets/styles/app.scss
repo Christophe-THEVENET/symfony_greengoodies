@@ -1,18 +1,74 @@
-// Import des variables et mixins
-/*
-  L'ordre des imports : 
-    - reset
-    - vendors
-    - pages
-    - themes
-    - layout
-    - components
-*/
+// Point d'entrée : l'ordre des @use est l'ordre de la cascade (voir README.md).
 
-// Import des autres modules avec des alias uniques
-@use "base/_all" as base;
-@use "pages/_all" as pages;
-@use "layout/_all" as layout;
-@use "components/_all" as components;
+@use "base/reset";
+@use "base/fonts";
+@use "base/root";
+@use "base/page";
+@use "base/motion";
 
+@use "roles/title";
+@use "roles/eyebrow";
+@use "roles/panel";
+@use "roles/prose";
+@use "roles/sr-only";
 
+@use "layout/wrap";
+@use "layout/content";
+@use "layout/header";
+@use "layout/nav";
+@use "layout/mobile-nav";
+@use "layout/footer";
+@use "layout/form-actions";
+@use "layout/form-columns";
+
+@use "components/account-menu";
+@use "components/accordion";
+@use "components/amounts";
+@use "components/burger";
+@use "components/button";
+@use "components/card";
+@use "components/chip";
+@use "components/field";
+@use "components/guarantees";
+@use "components/icon-link";
+@use "components/language";
+@use "components/link-button";
+@use "components/logo";
+@use "components/password";
+@use "components/person";
+@use "components/product-grid";
+@use "components/quantity";
+@use "components/quote";
+@use "components/result";
+@use "components/round-button";
+@use "components/section-head";
+@use "components/tabs";
+@use "components/ticker";
+@use "components/toast";
+@use "components/toasts";
+@use "components/trust";
+@use "components/value";
+
+@use "pages/account";
+@use "pages/account-nav";
+@use "pages/address";
+@use "pages/addresses";
+@use "pages/auth";
+@use "pages/cart";
+@use "pages/cart-empty";
+@use "pages/cart-line";
+@use "pages/checkout";
+@use "pages/contact";
+@use "pages/hero";
+@use "pages/member";
+@use "pages/newsletter";
+@use "pages/order";
+@use "pages/orders";
+@use "pages/product";
+@use "pages/products";
+@use "pages/related";
+@use "pages/stat";
+@use "pages/stats";
+@use "pages/story";
+@use "pages/testimonials";
+@use "pages/values";

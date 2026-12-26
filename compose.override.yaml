@@ -1,0 +1,9 @@
+# Ports ouverts sur le PC, et seulement sur lui (127.0.0.1)
+services:
+  db:
+    ports:
+      - "127.0.0.1:3306:3306"
+
+  nginx:
+    ports:
+      - "127.0.0.1:8088:80"

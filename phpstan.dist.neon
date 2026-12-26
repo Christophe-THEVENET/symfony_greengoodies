@@ -1,0 +1,14 @@
+parameters:
+    level: 8
+    paths:
+        - config/
+        - migrations/
+        - public/
+        - src/
+        - tests/
+    excludePaths:
+        - config/reference.php
+    symfony:
+        containerXmlPath: var/cache/test/App_KernelTestDebugContainer.xml
+    doctrine:
+        objectManagerLoader: tests/object-manager.php
