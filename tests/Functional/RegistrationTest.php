@@ -19,7 +19,7 @@ final class RegistrationTest extends FunctionalTestCase
 
         self::assertResponseRedirects('/');
         $page = $this->client->followRedirect();
-        self::assertSelectorTextContains('[data-toasts-target=toast]', 'Bienvenue Zoé !');
+        self::assertSelectorTextContains('[data-toasts-target=toast]', "Bienvenue Zoé\u{A0}!");
         self::assertSame('2', $page->filter('[data-cart-badge]')->text());
 
         $member = $this->entityManager()->getRepository(User::class)->findOneBy(['email' => 'zoe@exemple.fr']);

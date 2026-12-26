@@ -1,12 +1,13 @@
 # Textes de l'interface. Les produits sont dans products.en.yaml, les erreurs de saisie dans validators.en.yaml.
+# Espace insécable (U+00A0) devant : ; ! ? » % €, et après « : sans elle, le signe passe seul à la ligne suivante.
 
 meta:
     title: GreenGoodies, épicerie bio et éthique
-    default: 'Épicerie bio, éthique et zéro déchet à Lyon. Hygiène, maison et quotidien : des produits choisis un par un, faits pour durer.'
+    default: 'Épicerie bio, éthique et zéro déchet à Lyon. Hygiène, maison et quotidien : des produits choisis un par un, faits pour durer.'
     home_title: GreenGoodies, épicerie bio et éthique à Lyon
-    home: 'Boutique bio et zéro déchet à Lyon depuis 2019. Hygiène, maison, accessoires : des essentiels durables, rechargeables et fabriqués en France.'
-    product: '%name% : %summary%. Un essentiel durable, choisi par GreenGoodies, livré en 3 à 5 jours et repris sous 30 jours.'
-    contact: 'Une question sur une commande ou un produit ? Écrivez-nous ou passez à la boutique GreenGoodies, 12 rue de la Croix-Rousse à Lyon.'
+    home: 'Boutique bio et zéro déchet à Lyon depuis 2019. Hygiène, maison, accessoires : des essentiels durables, rechargeables et fabriqués en France.'
+    product: '%name% : %summary%. Un essentiel durable, choisi par GreenGoodies, livré en 3 à 5 jours et repris sous 30 jours.'
+    contact: 'Une question sur une commande ou un produit ? Écrivez-nous ou passez à la boutique GreenGoodies, 12 rue de la Croix-Rousse à Lyon.'
 
 nav:
     skip: Aller au contenu
@@ -55,9 +56,9 @@ home:
         cta: Voir la boutique
         rating: '+1 200 avis · 4,9/5'
         image: Savon bio
-        chip_waste: -30 % déchet
+        chip_waste: -30 % déchet
         chip_waste_sub: vs grande surface
-        chip_refill: 100 % rechargeable
+        chip_refill: 100 % rechargeable
         chip_refill_sub: emballages consignés
     ticker:
         carbon: Livraison neutre en carbone
@@ -72,8 +73,8 @@ home:
     story:
         eyebrow: Notre histoire
         title: Une boutique, une conviction.
-        text: 'Tout commence en 2019, à la Croix-Rousse. Aurélie ouvre une petite boutique avec une idée simple : prouver qu''on peut consommer mieux sans renoncer au beau ni au plaisir.'
-        quote: '« Chaque produit doit pouvoir être regardé en face : son origine, sa matière, sa fin de vie. »'
+        text: 'Tout commence en 2019, à la Croix-Rousse. Aurélie ouvre une petite boutique avec une idée simple : prouver qu''on peut consommer mieux sans renoncer au beau ni au plaisir.'
+        quote: '« Chaque produit doit pouvoir être regardé en face : son origine, sa matière, sa fin de vie. »'
         founder: Fondatrice
         badge: Lyon depuis 2019
         image: Produits de la boutique
@@ -91,12 +92,12 @@ home:
         stars: Note de %count% sur 5
         previous: Avis précédents
         next: Avis suivants
-        q1: « La bougie lavande et patchouli embaume toute la maison sans odeur chimique. »
-        q2: « Enfin une boutique où je peux acheter les yeux fermés. Tout est beau et bien pensé. »
-        q3: « Les disques démaquillants ont remplacé des centaines de cotons. Vrai impact. »
-        q4: « Le savon à l'eucalyptus dure 3 fois plus longtemps que mes anciens gels douche. »
-        q5: « Livraison rapide et emballage 100 % compostable. Mention spéciale pour le petit mot manuscrit. »
-        q6: « Je recharge mes contenants depuis 2 ans. Zéro plastique, zéro regret. »
+        q1: « La bougie lavande et patchouli embaume toute la maison sans odeur chimique. »
+        q2: « Enfin une boutique où je peux acheter les yeux fermés. Tout est beau et bien pensé. »
+        q3: « Les disques démaquillants ont remplacé des centaines de cotons. Vrai impact. »
+        q4: « Le savon à l'eucalyptus dure 3 fois plus longtemps que mes anciens gels douche. »
+        q5: « Livraison rapide et emballage 100 % compostable. Mention spéciale pour le petit mot manuscrit. »
+        q6: « Je recharge mes contenants depuis 2 ans. Zéro plastique, zéro regret. »
     news:
         eyebrow: Newsletter
         title: Rejoignez le mouvement.
@@ -113,22 +114,22 @@ product:
     quantity_less: Diminuer la quantité
     quantity_more: Augmenter la quantité
     add_to_cart: Ajouter au panier
-    add_named: 'Ajouter au panier : %name%'
+    add_named: 'Ajouter au panier : %name%'
     tag_best_seller: Best-seller
     tag_new: Nouveau
     tag_favorite: Favori
     tag_handmade: Artisanal
-    guarantee_free_shipping: Livraison offerte dès 49 €
+    guarantee_free_shipping: Livraison offerte dès 49 €
     guarantee_returns: Retour gratuit sous 30 jours
-    guarantee_secure: Paiement 100 % sécurisé
+    guarantee_secure: Paiement 100 % sécurisé
     guarantee_packaging: Emballage compostable
     acc_description: Description
     acc_composition: Composition et caractéristiques
-    acc_composition_extra: Fabriqué en France · Ingrédients 100 % naturels · Sans parabène · Non testé sur les animaux.
+    acc_composition_extra: Fabriqué en France · Ingrédients 100 % naturels · Sans parabène · Non testé sur les animaux.
     acc_shipping: Livraison et retours
-    acc_shipping_text: "Livraison standard : 3 à 5 jours ouvrés (4,90 €). Offerte dès 49 € d'achat. Retours acceptés sous 30 jours, produit non ouvert."
+    acc_shipping_text: "Livraison standard : 3 à 5 jours ouvrés (4,90 €). Offerte dès 49 € d'achat. Retours acceptés sous 30 jours, produit non ouvert."
     trust_delivery_title: Livraison rapide
-    trust_delivery_text: Expédition sous 24 h, livraison en 3 à 5 jours
+    trust_delivery_text: Expédition sous 24 h, livraison en 3 à 5 jours
     trust_secure_title: Paiement sécurisé
     trust_secure_text: Carte saisie chez Stripe, jamais sur ce site
     trust_satisfied_title: Satisfait ou remboursé
@@ -142,11 +143,11 @@ cart:
     title: Votre panier
     ship_remaining_pre: Plus que
     ship_remaining_post: pour la livraison offerte
-    ship_unlocked: Livraison offerte !
+    ship_unlocked: Livraison offerte !
     empty: Votre panier est vide.
     discover: Découvrir nos produits
-    quantity_of: 'Quantité : %name%'
-    remove: 'Retirer du panier : %name%'
+    quantity_of: 'Quantité : %name%'
+    remove: 'Retirer du panier : %name%'
     summary_title: Récapitulatif
     subtotal: Sous-total
     shipping: Livraison
@@ -154,21 +155,21 @@ cart:
     eco_discount: Réduction éco (-%percent% %)
     total: Total
     checkout: Passer la commande
-    reassurance: Paiement 100 % sécurisé · Retour gratuit 30 jours
+    reassurance: Paiement 100 % sécurisé · Retour gratuit 30 jours
     clear: Vider le panier
 
 checkout:
     title: Paiement
     card_payment: Paiement par carte
-    test_mode: 'Mode démo : paiement de test'
-    test_card: 'Utilisez la carte :'
+    test_mode: 'Mode démo : paiement de test'
+    test_card: 'Utilisez la carte :'
     pay: Payer
     shipping_to: Livré à
     change_address: Changer d'adresse
     address_required: Ajoutez une adresse de livraison avant de commander.
     payment_error: Le paiement n'a pas pu être préparé. Réessayez dans un instant.
     confirmation_title: Confirmation
-    success_title: Merci pour votre commande !
+    success_title: Merci pour votre commande !
     success_lead: Votre paiement a bien été reçu. La facture est disponible dans votre compte.
     order_number: Numéro de commande
     see_orders: Voir mes commandes
@@ -180,10 +181,10 @@ checkout:
 
 auth:
     brand_pitch: Rejoignez l'épicerie qui fait du bien
-    brand_feature_shipping: Livraison offerte dès 49 €
+    brand_feature_shipping: Livraison offerte dès 49 €
     brand_feature_products: Produits bio, locaux et de saison
     brand_feature_loyalty: Programme de fidélité recharge
-    brand_quote: "« GreenGoodies a transformé ma façon de consommer. Je ne reviendrais en arrière pour rien au monde. » Claire, Lyon 2ᵉ"
+    brand_quote: "« GreenGoodies a transformé ma façon de consommer. Je ne reviendrais en arrière pour rien au monde. » Claire, Lyon 2ᵉ"
     back: Retour à l'accueil
     tab_login: Connexion
     tab_register: Inscription
@@ -210,7 +211,7 @@ account:
     status_transit: En transit
     invoice: Facture PDF
     profile_title: Informations personnelles
-    email_locked: "L'adresse e-mail est votre identifiant de connexion : elle ne peut pas être modifiée."
+    email_locked: "L'adresse e-mail est votre identifiant de connexion : elle ne peut pas être modifiée."
     save_profile: Enregistrer
     api_title: Accès API
     api_enable: Activer mon accès API
@@ -220,7 +221,7 @@ account:
     data_export: Télécharger mes données
     danger_title: Zone dangereuse
     delete_account: Supprimer mon compte
-    delete_confirm: Supprimer votre compte, vos adresses et vos commandes ? Cette action est définitive.
+    delete_confirm: Supprimer votre compte, vos adresses et vos commandes ? Cette action est définitive.
 
 address:
     label: Libellé
@@ -237,7 +238,7 @@ address:
     set_default: Définir par défaut
     edit: Modifier
     delete: Supprimer
-    delete_confirm: Supprimer cette adresse ?
+    delete_confirm: Supprimer cette adresse ?
     empty: Vous n'avez pas encore d'adresse enregistrée.
     add_title: Ajouter une adresse
     edit_title: Modifier l'adresse
@@ -257,8 +258,8 @@ form:
 contact:
     eyebrow: Parlons-en
     title: Nous contacter
-    lead: Une question, une suggestion, un partenariat ? Écrivez-nous, nous répondons sous 48 h ouvrées.
-    hours: Du lundi au samedi, 9 h à 19 h
+    lead: Une question, une suggestion, un partenariat ? Écrivez-nous, nous répondons sous 48 h ouvrées.
+    hours: Du lundi au samedi, 9 h à 19 h
     name: Nom
     name_placeholder: Votre nom
     email: E-mail
@@ -268,14 +269,14 @@ contact:
     message: Message
     message_placeholder: Votre message…
     send: Envoyer le message
-    success: Merci ! Votre message a bien été envoyé.
+    success: Merci ! Votre message a bien été envoyé.
 
 newsletter:
-    subscribed: Merci ! Votre inscription à la newsletter est enregistrée.
+    subscribed: Merci ! Votre inscription à la newsletter est enregistrée.
 
 # Messages passagers, affichés en bas de l'écran
 toast:
-    welcome: Bienvenue %name% !
+    welcome: Bienvenue %name% !
     login_required: Connectez-vous pour continuer.
     product_added: Produit ajouté au panier
     quantity_updated: Quantité mise à jour

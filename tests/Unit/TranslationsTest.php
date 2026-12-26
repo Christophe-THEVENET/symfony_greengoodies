@@ -32,6 +32,22 @@ final class TranslationsTest extends TestCase
         self::assertSame(array_map($variables, self::texts('messages.fr')), array_map($variables, self::texts('messages.en')));
     }
 
+    /**
+     * Une espace ordinaire laisserait « : » ou « € » passer seul au début de la ligne suivante.
+     */
+    public function testFrenchPunctuationStaysWithItsWord(): void
+    {
+        $texts = self::texts('messages.fr');
+        foreach (new Finder()->in(self::ROOT.'/templates')->path(['legal/', 'account/invoice'])->name('*.twig') as $file) {
+            $twigCode = '/\{#.*?#\}|\{%.*?%\}|\{\{.*?\}\}/s';
+            foreach (explode("\n", (string) preg_replace($twigCode, '', $file->getContents())) as $line => $text) {
+                $texts[$file->getRelativePathname().' '.$line] = trim($text);
+            }
+        }
+
+        self::assertSame([], preg_grep('/ [:;!?»]|« |\d (?:[%€]|h\b)/u', $texts));
+    }
+
     public function testTheCatalogueIsTranslated(): void
     {
         $catalogue = json_decode((string) file_get_contents(self::ROOT.'/src/DataFixtures/catalogue.json'), true, flags: \JSON_THROW_ON_ERROR);

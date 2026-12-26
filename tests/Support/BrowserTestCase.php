@@ -109,15 +109,18 @@ abstract class BrowserTestCase extends PantherTestCase
 
     /**
      * Clique sur le bouton ou le lien visible qui porte ce nom : texte affiché, ou nom donné aux lecteurs d'écran.
+     * Les espaces insécables valent des espaces simples.
      */
     protected function press(string $name): void
     {
-        $name = self::quote($name);
-        $this->visible("//*[self::a or self::button][normalize-space()=$name or @aria-label=$name]")->click();
+        $this->visible(\sprintf(
+            "//*[self::a or self::button][translate(normalize-space(), '\u{A0}', ' ')=%1\$s or translate(@aria-label, '\u{A0}', ' ')=%1\$s]",
+            self::quote(str_replace("\u{A0}", ' ', $name)),
+        ))->click();
     }
 
     /**
-     * Attend que ce texte soit affiché. Les espaces insécables des prix valent des espaces simples.
+     * Attend que ce texte soit affiché. Les espaces insécables valent des espaces simples.
      */
     protected function assertSee(string $text): void
     {
