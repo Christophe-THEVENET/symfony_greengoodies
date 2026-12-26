@@ -1,0 +1,122 @@
+# Environnement du PC : développement (make up) et tests (make test).
+# La production utilise compose.prod.yaml, toujours nommé explicitement : ce fichier n'y est jamais lu.
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+    env_file:
+      - .env.local
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - appnet
+    healthcheck:
+      # ping sans identifiants : renvoie 0 dès que le serveur répond
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  php:
+    build: &image-dev
+      context: ./docker/php
+      target: dev
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    image: greengoodies-php:dev
+    restart: unless-stopped
+    env_file:
+      - .env.local
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      appnet:
+        aliases:
+          - greengoodies-php
+
+  nginx:
+    image: nginx:stable
+    restart: unless-stopped
+    volumes:
+      - ./:/var/www/html:ro
+      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - php
+    networks:
+      - appnet
+
+  # Contrôles et tests (make lint, make test) : base jetable en mémoire et valeurs de test écrites ici.
+  # Ni .env.local, ni la base de développement ne sont touchés.
+  tests:
+    profiles: [tests]
+    build: *image-dev
+    image: greengoodies-php:dev
+    user: www-data
+    command: ["sleep", "infinity"]
+    init: true
+    environment:
+      APP_SECRET: secret-de-test-sans-valeur
+      DATABASE_URL: mysql://root:root@db-tests:3306/app?serverVersion=8.4&charset=utf8mb4
+      JWT_PASSPHRASE: test
+      JWT_SECRET_KEY: /var/www/html/var/jwt-test/private.pem
+      JWT_PUBLIC_KEY: /var/www/html/var/jwt-test/public.pem
+      STRIPE_PUBLIC_KEY: pk_test_sans_valeur
+      STRIPE_SECRET_KEY: sk_test_sans_valeur
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      db-tests:
+        condition: service_healthy
+    networks:
+      - tests
+
+  db-tests:
+    profiles: [tests]
+    image: mysql:8.4
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --performance-schema=OFF
+      - --skip-log-bin
+      - --innodb-flush-log-at-trx-commit=0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: app
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+    networks:
+      - tests
+
+  # Outils JavaScript de contrôle (stylelint, Vitest). Le site lui-même n'a pas besoin de Node.
+  node:
+    profiles: [tests]
+    image: node:24-alpine
+    user: ${UID:-1000}:${GID:-1000}
+    working_dir: /app
+    command: ["sleep", "infinity"]
+    init: true
+    environment:
+      HOME: /tmp
+    volumes:
+      - ./:/app
+
+volumes:
+  db_data:
+
+networks:
+  appnet:
+  tests:
