@@ -1,15 +1,31 @@
 # Raccourcis du projet. « make » seul affiche cette aide.
 # Les contrôles et les tests tournent dans des conteneurs à part (compose.yaml, profil « tests »), sans toucher à la
 # base de développement. La CI lance les mêmes commandes sans Docker : make lint test EXEC= NODE=
+PHP = docker compose exec -u www-data php
 COMPOSE_TESTS = docker compose --profile tests
 EXEC = $(COMPOSE_TESTS) exec -T tests
 NODE = $(COMPOSE_TESTS) exec -T node
 
 .DEFAULT_GOAL := aide
-.PHONY: aide up down sh console prepare lint lint-php lint-front test test-php test-front fix deploie console-prod
+.PHONY: aide install demo styles up down sh console prepare lint lint-php lint-front test test-php test-front fix deploie console-prod
 
 aide: ## Affiche cette aide
 	@grep -hE '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  %-14s %s\n", $$1, $$2}'
+
+install: ## Premier lancement : réglages, dépendances, clés de l'API, base de données, styles
+	test -f .env || cp .env.example .env
+	test -f .env.local || cp .env.example .env.local
+	docker compose up -d --build --wait
+	$(PHP) composer install --no-interaction
+	$(PHP) php bin/console lexik:jwt:generate-keypair --skip-if-exists
+	$(PHP) php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
+	$(PHP) php bin/console sass:build
+
+demo: ## Vide la base locale et la remplit avec la boutique de démonstration (demande confirmation)
+	$(PHP) php bin/console doctrine:fixtures:load
+
+styles: ## Recompile les styles à chaque changement
+	$(PHP) php bin/console sass:build --watch
 
 up: ## Démarre le site en local : http://localhost:8088
 	docker compose up -d --wait
@@ -18,10 +34,10 @@ down: ## Arrête l'environnement local
 	docker compose --profile tests down
 
 sh: ## Ouvre un terminal dans le conteneur PHP
-	docker compose exec -u www-data php bash
+	$(PHP) bash
 
 console: ## Lance une commande Symfony : make console c="debug:router"
-	docker compose exec -u www-data php php bin/console $(c)
+	$(PHP) php bin/console $(c)
 
 prepare: ## Démarre les conteneurs de contrôle et installe leurs dépendances
 	$(if $(EXEC),$(COMPOSE_TESTS) up -d --wait --quiet-pull tests node)

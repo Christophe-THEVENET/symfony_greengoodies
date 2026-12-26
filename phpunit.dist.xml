@@ -18,12 +18,6 @@
         <server name="PANTHER_APP_ENV" value="test" force="true" />
         <server name="PANTHER_WEB_SERVER_ROUTER" value="../tests/panther-router.php" force="true" />
         <server name="PANTHER_ERROR_SCREENSHOT_DIR" value="./var/error-screenshots" force="true" />
-
-        <!-- ###+ symfony/lock ### -->
-        <!-- Choose one of the stores below -->
-        <!-- postgresql+advisory://db_user:db_password@localhost/db_name -->
-        <env name="LOCK_DSN" value="flock"/>
-        <!-- ###- symfony/lock ### -->
     </php>
 
     <testsuites>
