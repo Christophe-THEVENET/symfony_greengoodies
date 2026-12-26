@@ -1,0 +1,104 @@
+# Contrôles et tests à chaque envoi. Les commandes sont celles du Makefile, sans Docker (EXEC et NODE vides).
+# « make deploie » ne met rien en ligne tant qu'ils ne sont pas verts.
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualite-et-tests:
+    name: Qualité et tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    services:
+      db:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: app
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    # Valeurs de test seulement : aucun secret, et rien qui dépende d'un fichier absent du dépôt
+    env:
+      APP_SECRET: secret-de-test-sans-valeur
+      DATABASE_URL: mysql://root:root@127.0.0.1:3306/app?serverVersion=8.4&charset=utf8mb4
+      JWT_PASSPHRASE: test
+      JWT_SECRET_KEY: ${{ github.workspace }}/var/jwt-test/private.pem
+      JWT_PUBLIC_KEY: ${{ github.workspace }}/var/jwt-test/public.pem
+      STRIPE_PUBLIC_KEY: pk_test_sans_valeur
+      STRIPE_SECRET_KEY: sk_test_sans_valeur
+      PANTHER_NO_SANDBOX: '1'
+      PANTHER_CHROME_ARGUMENTS: --disable-dev-shm-usage
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.5'
+          extensions: intl, pdo_mysql, zip
+          tools: composer:v2
+          coverage: none
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Dossier du cache de Composer
+        id: composer
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.composer.outputs.dir }}
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Dépendances
+        run: |
+          cp .env.example .env
+          make prepare EXEC= NODE=
+
+      - name: Qualité
+        run: make lint EXEC= NODE=
+
+      - name: Scripts et réglages de production
+        run: |
+          shellcheck scripts/*.sh
+          docker run --rm --entrypoint nginx \
+            --volume "$PWD/docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro" \
+            --volume "$PWD/docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro" nginx:stable -t -q
+
+      - name: Tests
+        run: |
+          export PANTHER_CHROME_DRIVER_BINARY="$CHROMEWEBDRIVER/chromedriver"
+          make test EXEC= NODE=
+
+      # Comme sur le serveur : sans les outils de développement, que le code de production ne doit pas réclamer
+      - name: Version de production
+        env:
+          APP_ENV: prod
+          APP_DEBUG: '0'
+        run: |
+          composer install --no-dev --classmap-authoritative --no-interaction --no-progress --quiet
+          php bin/console sass:build --quiet
+          php bin/console asset-map:compile --quiet

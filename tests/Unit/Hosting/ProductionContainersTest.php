@@ -126,7 +126,7 @@ final class ProductionContainersTest extends TestCase
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{services: array<string, array<string, mixed>>, networks: array<string, array<string, mixed>>}
      */
     private static function configuration(): array
     {
