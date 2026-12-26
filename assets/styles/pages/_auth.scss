@@ -121,6 +121,20 @@
         padding: sp(3) sp(4);
     }
 
+    &__text {
+        color: $ink-soft;
+        margin-block: sp(3) sp(5);
+    }
+
+    // « Se souvenir de moi » et « Mot de passe oublié », face à face
+    &__options {
+        align-items: start;
+        column-gap: sp(4);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+
     &__terms {
         display: flex;
         flex-wrap: wrap;

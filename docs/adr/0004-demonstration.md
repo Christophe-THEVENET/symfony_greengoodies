@@ -1,7 +1,7 @@
 # ADR 0004 — Une démonstration, sans les outils d'un site qui vend
 
 - **Date** : 26 décembre 2026
-- **Statut** : accepté
+- **Statut** : accepté, complété le même jour (« mot de passe oublié » existe désormais)
 
 ## Contexte
 
@@ -22,11 +22,11 @@ personnelles limitées et effaçables.
 | Suivi des erreurs (Sentry), alertes de disponibilité | Personne n'attend ce site ; les journaux suffisent |
 | Mesure d'audience | Aucune décision n'en dépend, et le site n'a ainsi aucun traceur |
 | Sauvegardes planifiées et copies hors du serveur | Les données sont fictives ; celle d'avant la mise en ligne couvre l'erreur la plus probable |
-| E-mails (confirmation, mot de passe oublié) | Ils demanderaient un expéditeur à entretenir, et une adresse à vérifier |
+| E-mails de commande | Rien n'est vendu ; la facture se télécharge dans le compte |
+| Adresse e-mail vérifiée à l'inscription | Une étape de plus pour essayer la boutique |
 
 ## Conséquences
 
-- Un membre qui oublie son mot de passe recrée un compte. Le lien « mot de passe oublié » de la maquette, qui ne menait
-  nulle part, a été retiré.
+- Un seul e-mail part du site : le lien « mot de passe oublié », depuis la boîte du domaine, déjà fournie par l'hébergeur.
 - Une panne peut durer jusqu'à ce que quelqu'un la remarque.
 - Si le site devait vendre, cette décision serait la première à revoir, avec l'[ADR 0003](0003-paiement-stripe.md).

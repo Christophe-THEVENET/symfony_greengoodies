@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Support;
 
+use App\Account\PasswordResetLink;
 use App\DataFixtures\AppFixtures;
+use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
 use Facebook\WebDriver\Chrome\ChromeDevToolsDriver;
 use Facebook\WebDriver\Exception\StaleElementReferenceException;
@@ -14,6 +16,8 @@ use Facebook\WebDriver\WebDriverBy;
 use Facebook\WebDriver\WebDriverElement;
 use Symfony\Component\Panther\Client;
 use Symfony\Component\Panther\PantherTestCase;
+use Symfony\Component\Routing\RequestContext;
+use Symfony\Component\Routing\RouterInterface;
 
 /**
  * Base des tests dans un vrai navigateur : la boutique de démonstration, et un visiteur neuf à chaque test. Les gestes
@@ -150,6 +154,18 @@ abstract class BrowserTestCase extends PantherTestCase
     protected function assertPath(string $path): void
     {
         $this->waitUntil(fn (): bool => $path === parse_url($this->browser->getCurrentURL(), \PHP_URL_PATH), $path.' attendue');
+    }
+
+    /**
+     * Lien « mot de passe oublié » que le membre reçoit par e-mail, calculé ici avec le secret du site.
+     */
+    protected function passwordResetLink(): string
+    {
+        static::getContainer()->get(RouterInterface::class)->setContext(RequestContext::fromUri((string) self::$baseUri));
+        $member = self::entityManager()->getRepository(User::class)->findOneBy(['email' => self::EMAIL]);
+        self::assertInstanceOf(User::class, $member);
+
+        return static::getContainer()->get(PasswordResetLink::class)->for($member);
     }
 
     protected function logIn(string $email = self::EMAIL, string $password = self::PASSWORD): void

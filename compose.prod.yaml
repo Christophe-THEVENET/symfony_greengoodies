@@ -85,7 +85,7 @@ services:
       base:
       web:
         aliases: [greengoodies-php]
-      # Vers Stripe
+      # Vers Stripe et le serveur d'envoi des e-mails
       sortie:
 
   nginx:

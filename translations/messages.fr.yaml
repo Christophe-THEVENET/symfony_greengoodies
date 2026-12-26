@@ -189,12 +189,39 @@ auth:
     tab_login: Connexion
     tab_register: Inscription
     remember: Se souvenir de moi
+    forgot: Mot de passe oublié ?
     submit_login: Se connecter
     submit_register: Créer mon compte
     ph_firstname: Votre prénom
     ph_lastname: Votre nom
     ph_email: vous@exemple.fr
     password_help: 12 caractères au moins. Le plus simple est une suite de trois ou quatre mots sans rapport entre eux.
+
+forgotten_password:
+    title: Mot de passe oublié
+    lead: "Indiquez l'adresse e-mail de votre compte : un lien vous permettra de choisir un nouveau mot de passe."
+    submit: Recevoir le lien
+    sent_title: Regardez vos e-mails
+    sent_text: Si un compte existe avec cette adresse, un lien vient de partir. Il est valable une heure et ne sert qu'une fois.
+    sent_help: Rien reçu ? Regardez dans les courriers indésirables.
+    back: Retour à la connexion
+
+new_password:
+    title: Nouveau mot de passe
+    lead: 'Compte : %email%'
+    submit: Changer le mot de passe
+    done: Votre mot de passe est changé. Connectez-vous avec le nouveau.
+    expired_title: Ce lien ne marche plus
+    expired_text: Il a plus d'une heure, ou il a déjà servi.
+    again: Demander un nouveau lien
+
+email:
+    hello: 'Bonjour %name%,'
+    password_reset:
+        subject: Choisissez un nouveau mot de passe
+        text: Vous avez demandé un nouveau mot de passe pour votre compte GreenGoodies. Ce lien permet de le choisir. Il est valable une heure et ne sert qu'une fois.
+        button: Choisir mon mot de passe
+        ignore: "Vous n'avez rien demandé ? Ignorez cet e-mail : votre mot de passe ne change pas."
 
 account:
     nav_apercu: Vue d'ensemble

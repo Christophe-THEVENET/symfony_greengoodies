@@ -50,6 +50,24 @@ final class LoginJourneyTest extends BrowserTestCase
         $this->press('Se connecter');
     }
 
+    public function testAMemberWhoForgotThePasswordChoosesAnotherOne(): void
+    {
+        $this->visit('/connexion');
+        $this->press('Mot de passe oublié ?');
+        $this->fill('E-mail', self::EMAIL);
+        $this->press('Recevoir le lien');
+        $this->assertSee('Regardez vos e-mails');
+
+        $this->visit($this->passwordResetLink());
+        $this->fill('Mot de passe', 'cerise-nuage-tambour');
+        $this->fill('Confirmer le mot de passe', 'cerise-nuage-tambour');
+        $this->press('Changer le mot de passe');
+        $this->assertSee('Votre mot de passe est changé');
+
+        $this->logIn(password: 'cerise-nuage-tambour');
+        $this->press('Camille');
+    }
+
     public function testAMemberLogsInAfterAMistakeThenLogsOut(): void
     {
         $this->visit('/connexion');

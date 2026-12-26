@@ -22,7 +22,7 @@ Une boutique en ligne complète avec Symfony, du catalogue à la facture. En lig
 ## Ce que fait le site
 
 - Catalogue, fiche produit, panier sans rechargement de page, paiement par carte, PayPal ou Klarna (Stripe).
-- Compte : commandes, factures PDF, adresses, profil, export et suppression de ses données.
+- Compte : commandes, factures PDF, adresses, profil, mot de passe oublié, export et suppression de ses données.
 - API en lecture, protégée par jeton JWT et décrite en OpenAPI.
 - Deux langues, contact, newsletter, pages légales.
 
@@ -34,6 +34,7 @@ Une boutique en ligne complète avec Symfony, du catalogue à la facture. En lig
 | Paiement vérifié auprès de Stripe, au centime près | [`src/Order/OrderPayment.php`](src/Order/OrderPayment.php) |
 | Deux appareils qui modifient le même panier au même instant | [`src/Order/DraftOrders.php`](src/Order/DraftOrders.php) |
 | Connexion : plafonds par visiteur et par compte, durée constante | [`src/Security/`](src/Security) |
+| Mot de passe oublié : lien signé à usage unique, sans rien enregistrer | [`src/Account/PasswordResetLink.php`](src/Account/PasswordResetLink.php) |
 | Politique de contenu stricte (CSP avec nonce), Stripe sur sa seule page | [`src/Security/SecurityHeadersListener.php`](src/Security/SecurityHeadersListener.php) |
 | Erreurs JSON normalisées (RFC 9457) | [`src/Http/ProblemDetailsListener.php`](src/Http/ProblemDetailsListener.php) |
 | Design system en Sass, règles vérifiées par un greffon stylelint maison | [`assets/styles/`](assets/styles), [`stylelint.config.js`](stylelint.config.js) |
@@ -60,6 +61,8 @@ Le site est sur <http://localhost:8088>. Membre de démonstration : `membre@exem
 
 Pour payer, il faut des [clés de test Stripe](https://dashboard.stripe.com/test/apikeys) dans `.env.local`, puis `make up`.
 La carte `4242 4242 4242 4242` est acceptée, avec n'importe quelle date future et n'importe quel code.
+
+Les e-mails du site ne sortent pas du PC : ils se lisent sur <http://localhost:8028> (Mailpit).
 
 `make` affiche toutes les commandes.
 
