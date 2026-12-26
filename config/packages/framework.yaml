@@ -2,6 +2,10 @@
 framework:
     secret: '%env(APP_SECRET)%'
 
+    # Seuls noms auxquels le site répond, en ligne et sur le PC. Le lien « mot de passe oublié » reprend celui de la requête :
+    # sans cette liste, un pirate ferait envoyer à un membre un lien vers son propre site.
+    trusted_hosts: ['^greengoodies\.eu$', '^localhost$', '^127\.0\.0\.1$']
+
     # Démarrée seulement si une page la lit ou l'écrit. Rangée dans var/, qu'une mise en ligne conserve : personne
     # n'est déconnecté. Adresse réelle du visiteur et HTTPS : donnés par nginx, aucun mandataire à croire ici.
     session:

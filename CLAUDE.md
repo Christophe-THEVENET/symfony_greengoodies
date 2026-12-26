@@ -39,7 +39,7 @@ seul fichier : `docker compose --profile tests exec -T tests php bin/phpunit tes
 | --- | --- |
 | `Cart/` | Panier et règles commerciales. `Cart` est le seul endroit où un montant à payer est calculé |
 | `Order/`, `Payment/` | Du panier à la commande payée ; `PaymentGateway` est la seule porte vers Stripe |
-| `Account/` | Inscription, profil, adresses, export et suppression des données |
+| `Account/` | Inscription, mot de passe oublié, profil, adresses, export et suppression des données |
 | `Api/` | API publique : sortie, erreurs, limites ([ADR 0002](docs/adr/0002-api-publique.md)) |
 | `Security/` | Voters, plafonds de tentatives, en-têtes et politique de contenu (CSP) |
 | `Http/` | Erreurs des adresses JSON du site, au format Problem Details (RFC 9457) |

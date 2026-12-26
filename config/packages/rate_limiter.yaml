@@ -23,6 +23,20 @@ framework:
             interval: 1 hour
             lock_factory: lock.factory
 
+        # Lien « mot de passe oublié »
+        password_reset:
+            policy: fixed_window
+            limit: 5
+            interval: 1 hour
+            lock_factory: lock.factory
+
+        # Par membre, quel que soit le demandeur : personne ne remplit sa boîte aux lettres
+        password_reset_per_member:
+            policy: fixed_window
+            limit: 3
+            interval: 1 hour
+            lock_factory: lock.factory
+
         newsletter:
             policy: fixed_window
             limit: 5

@@ -16,9 +16,12 @@
             <label class="field__label" for="connexion-mot-de-passe">{{ 'form.password'|trans }}</label>
             <input class="field__input" type="password" id="connexion-mot-de-passe" name="_password" autocomplete="current-password" required{{ error ? ' aria-invalid="true" aria-describedby="connexion-erreur"' }}>
         </div>
-        <div class="field field--checkbox">
-            <input class="field__checkbox" type="checkbox" id="connexion-memoire" name="_remember_me">
-            <label class="field__label" for="connexion-memoire">{{ 'auth.remember'|trans }}</label>
+        <div class="auth__options">
+            <div class="field field--checkbox">
+                <input class="field__checkbox" type="checkbox" id="connexion-memoire" name="_remember_me">
+                <label class="field__label" for="connexion-memoire">{{ 'auth.remember'|trans }}</label>
+            </div>
+            <a class="link-button" href="{{ path('app_forgotten_password') }}">{{ 'auth.forgot'|trans }}</a>
         </div>
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
         <button type="submit" class="button button--solid button--large button--block">{{ 'auth.submit_login'|trans }}</button>
